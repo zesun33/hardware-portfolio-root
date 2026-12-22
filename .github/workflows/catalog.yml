@@ -2,7 +2,8 @@ name: Catalog consistency
 on: [push, pull_request]
 jobs:
   catalog:
-    runs-on: ubuntu-latest
+    # Keep testing the minimum Python version. The 26.04 image lacks a 3.9 build.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
