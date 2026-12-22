@@ -84,7 +84,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('hw-agent-scaffold: FAIL', result.stdout)
         self.assertIn('resnet-tensorrt-bench: NOT CONFIGURED', result.stdout)
-        self.assertIn('0 passed, 1 failed, 1 skipped/not configured', result.stdout)
+        self.assertIn("'PASS': 0, 'FAIL': 1, 'SKIPPED': 0, 'UNCONFIGURED': 1", result.stdout)
+        directory = Path(result.stdout.split("Logs: ")[-1].strip())
+        (directory / 'hw-agent-scaffold.log').unlink()
+        directory.rmdir()
 
 
 class SyncTests(unittest.TestCase):

@@ -20,9 +20,10 @@ class WebsiteExportTests(unittest.TestCase):
         for source, exported in zip(catalog['projects'], result['projects']):
             self.assertEqual(exported['guide']['scope'], source['guide']['scope'])
             self.assertTrue(exported['start_url'].startswith('https://github.com/'))
+        self.assertEqual(result["featured"][:3],["agentic-asic","lif-spiking-core","cuda-gemm-optimization"])
         by_name = {p['path']: p for p in result['projects']}
-        self.assertEqual(by_name['cim-bit-serial-pe']['status_label'], 'Architecture draft')
-        self.assertEqual(by_name['cuda-memory-benchmark']['status_label'], 'Learning exercise')
+        self.assertEqual(by_name['cim-bit-serial-pe']['status_label'], 'Learning exercise')
+        self.assertEqual(by_name['cuda-memory-benchmark']['status_label'], 'Measured experiment')
 
     def test_check_accepts_json_formatting_and_leaves_drift_untouched(self):
         with tempfile.TemporaryDirectory() as folder:

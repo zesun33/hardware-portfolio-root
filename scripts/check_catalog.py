@@ -107,7 +107,13 @@ def check(root=ROOT, catalog_only=False, network=False):
     if not catalog_only and scaffold.exists():
         servers = json.loads(scaffold.read_text())['mcpServers']
         expected = {p['npm_package'] for p in projects if p['kind'] == 'mcp'}
-        actual = {cfg['args'][1] for cfg in servers.values()}
+        pins = {p['npm_package']: json.loads((root / p['path'] / 'package.json').read_text())['version']
+                for p in projects if p['kind'] == 'mcp' and (root / p['path'] / 'package.json').exists()}
+        actual = {cfg['args'][1].rpartition('@')[0] for cfg in servers.values()}
+        for name, config in servers.items():
+            package, _, version = config['args'][1].rpartition('@')
+            if not version or pins.get(package) != version or package != '@zesun33/mcp-' + name:
+                errors.append(f'{name}: expected pinned MCP package and checkout version')
         if actual != expected or len(servers) != len(expected):
             errors.append('Scaffold MCP package list differs from catalog')
         if any(cfg['command'] != 'npx' or cfg['args'][0] != '-y' for cfg in servers.values()):

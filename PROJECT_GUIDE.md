@@ -46,7 +46,7 @@ Find and choose the hardware-agent tools in this portfolio.
 
 **What to expect:** A map of the tool family, a recorded example, and links to individual tools.
 
-**Current scope:** A documentation hub with example transcripts; each tool is installed and maintained in its own repository.
+**Current scope:** The hub links to checked examples, the agent benchmark and architecture comparisons. Each tool retains its own repository.
 
 **Start here:** [FIFO walkthrough](https://github.com/zesun33/hw-agent-tooling/blob/main/examples/end-to-end-demo/README.md).
 
@@ -126,7 +126,7 @@ Reuse Python testbench components for LIF neuron tiles and AER routing.
 
 **What to expect:** Reusable Python drivers, monitors, scoreboards, and stimulus/coverage utilities.
 
-**Current scope:** Python verification components for specific interfaces. Adapting them to another design requires matching its signals and timing; quick checks skip simulation.
+**Current scope:** The PyUVM scoreboard checks spikes, refractory state and membrane values. Packet ledgers cover missing, duplicated and stalled events.
 
 **Start here:** [LIF scoreboard](https://github.com/zesun33/hw-verification-suite/blob/main/hw_verification/vip/lif/lif_scoreboard.py).
 
@@ -158,7 +158,7 @@ Inspect synthesis, hierarchy, and unintended latches before physical design thro
 
 **What to expect:** Tool availability, then synthesis statistics, hierarchy, and latch diagnostics.
 
-**Current scope:** Published MCP server. The npx command starts a stdio server that waits for a client; EDA execution also needs its documented host/container tools.
+**Current scope:** Synthesis, latch and loop checks, plus library-checked SPICE export with structured net identities.
 
 **Start here:** [Runtime requirements and configuration](https://github.com/zesun33/mcp-yosys/blob/main/README.md#execution-runtime).
 
@@ -190,7 +190,7 @@ Run physical-design stages and inspect timing for a netlist through an MCP serve
 
 **What to expect:** Tool availability, then placement/routing artifacts and stage-specific timing metrics.
 
-**Current scope:** Published MCP server. The npx command starts a stdio server that waits for a client; EDA execution also needs its documented host/container tools.
+**Current scope:** Requires a usable clock, constrained paths and measured setup and hold. Detailed SKY130 runs preserve a powered implementation reference and SPEF.
 
 **Start here:** [Runtime requirements and configuration](https://github.com/zesun33/mcp-openroad/blob/main/README.md#execution-runtime).
 
@@ -206,7 +206,7 @@ Inspect layouts, stream out GDS, and run geometry or netlist checks through an M
 
 **What to expect:** Tool availability, then layout summaries and check results for the chosen inputs/decks.
 
-**Current scope:** Published MCP server for layout and netlist checks. Smoke geometry checks use the selected deck; PDK-specific extraction/LVS requires appropriate technology and setup files. The npx command waits for an MCP client.
+**Current scope:** Nangate45 supports abstract geometry smoke tests. SKY130 uses merged cell geometry, Magic extraction and verified top-level Netgen comparisons.
 
 **Start here:** [Runtime requirements and configuration](https://github.com/zesun33/mcp-gds/blob/main/README.md#execution-runtime).
 
@@ -222,7 +222,7 @@ Check assertions and run bounded or inductive RTL proofs through an MCP server.
 
 **What to expect:** Engine availability, then explicit proof, counterexample, unknown, error, or timeout results.
 
-**Current scope:** Published MCP server with explicit proof outcomes. A proof applies to the supplied properties, assumptions, engine, and bounds; unknown or timeout is not success. The npx command waits for an MCP client.
+**Current scope:** Reports bounded success separately from proof mode. A passing bound covers only the stated properties and depth.
 
 **Start here:** [Runtime requirements and configuration](https://github.com/zesun33/mcp-formal/blob/main/README.md#execution-runtime).
 
@@ -270,7 +270,7 @@ Create a starter RTL project and configuration for nine hardware MCP servers.
 
 **What to expect:** Starter counter RTL, a testbench, a Makefile, and a client configuration for all nine MCP servers.
 
-**Current scope:** Scaffolding is available from npm. Simulation and physical design still need a container runtime, images, and any relevant PDK.
+**Current scope:** Small and complete profiles pin three or nine published MCP packages. Local unreleased changes must be built separately.
 
 **Start here:** [Generated project instructions](https://github.com/zesun33/hw-agent-scaffold/blob/main/template/README.md).
 
@@ -302,7 +302,7 @@ Generate CUDA kernel templates and inspect correctness, timing, and modeled Roof
 
 **What to expect:** CUDA-visible device information; generated templates can then be checked and timed on your GPU.
 
-**Current scope:** A Python CLI with CUDA templates and modeled Roofline analysis. Actual execution requires a CUDA GPU/toolkit; modeled limits are separate from measured timings.
+**Current scope:** The CLI runs CUDA kernels and recomputes rates from stored GEMM and copy samples. Roofline limits remain modeled estimates.
 
 **Start here:** [CLI Quickstart](https://github.com/zesun33/kernel-forge/blob/main/README.md#quick-start).
 
@@ -310,63 +310,63 @@ Generate CUDA kernel templates and inspect correctness, timing, and modeled Roof
 
 ## agentic-asic
 
-Coordinate RTL review, verification, synthesis, and implementation through EDA MCP servers.
+Audit RTL-to-layout checks and evaluate bounded agent repairs.
 
 **Who it is for:** Hardware engineers combining several EDA stages into one repeatable workflow.
 
-**First task:** Install the CLI from the checkout, run `asic doctor`, then inspect the counter demo.
+**First task:** Run the live server doctor and counter demo, then audit the stored SKY130 example.
 
-**What to expect:** Per-stage results and a report tying review, verification, synthesis, and implementation together.
+**What to expect:** A check-by-check report, independent evidence audit and recorded blinded repair experiment.
 
-**Current scope:** An orchestrator over the MCP servers. Results apply to the selected design, constraints, tools, and PDK; a successful run does not establish manufacturing qualification.
+**Current scope:** Local schema 2.0 checks preserve original constraints. The SKY130 counter passed extracted timing and top-level LVS at 2 ns. The register file remains open.
 
-**Start here:** [CLI walkthrough](https://github.com/zesun33/agentic-asic/blob/main/README.md#quick-tour--cli-usage).
+**Start here:** [Run and audit the counter](https://github.com/zesun33/agentic-asic/blob/main/README.md#quick-start).
 
 **Related projects:** [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold), [mcp-openroad](https://github.com/zesun33/mcp-openroad), [mcp-gds](https://github.com/zesun33/mcp-gds).
 
 ## cuda-gemm-optimization
 
-Compare correctness and measured FP32 throughput across naive, tiled, and cuBLAS GEMM.
+Compare checked FP32 GEMM kernels with strict FP32 cuBLAS.
 
 **Who it is for:** Learners and GPU engineers comparing matrix-multiplication implementations.
 
 **First task:** Read the recorded comparison, then run the checked GEMM executable on your own selected GPU.
 
-**What to expect:** Correctness checks plus latency/throughput comparisons for naive GEMM, shared-memory tiles, and strict FP32 cuBLAS.
+**What to expect:** Shape-specific results for naive, shared and register tiling and strict FP32 cuBLAS.
 
-**Current scope:** Implemented CUDA comparison with recorded RTX A5000 measurements. Speedups depend on shape and hardware; later optimizations remain future work.
+**Current scope:** RTX A5000 CUDA events and kernel traces cover five implementations. The 4×4 register tile reached 8.10 TFLOP/s at 1024³ and lost to naive at 128³.
 
-**Start here:** [Benchmark method and limitations](https://github.com/zesun33/cuda-gemm-optimization/blob/main/BENCHMARKS.md).
+**Start here:** [Register tiling experiment](https://github.com/zesun33/cuda-gemm-optimization/blob/main/results/2026-12-22-rtx-a5000/README.md).
 
 **Related projects:** [kernel-forge](https://github.com/zesun33/kernel-forge), [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark).
 
 ## cuda-memory-benchmark
 
-Learn CUDA memory behavior through notes and a bandwidth exercise scaffold.
+Measure checked CUDA copy bandwidth versus stride.
 
 **Who it is for:** CUDA learners studying memory access and bandwidth.
 
-**First task:** Read the memory-hierarchy notes, then implement the TODOs in the global-memory exercise.
+**First task:** Inspect the recorded sample groups and run the benchmark with a selected GPU.
 
-**What to expect:** An exercise framework to turn into a correctness-checked bandwidth measurement.
+**What to expect:** 480 raw timings spanning four sizes, four strides and two block sizes.
 
-**Current scope:** Notes and an incomplete CUDA exercise are present. Timing, allocation, and copy-kernel TODOs must be completed before it provides a bandwidth result.
+**Current scope:** The run checks all outputs and a guard region for 32 configurations on an RTX A5000. Rates count logical bytes.
 
-**Start here:** [Memory-hierarchy notes](https://github.com/zesun33/cuda-memory-benchmark/blob/main/notes/00_memory_hierarchy.md).
+**Start here:** [Bandwidth results](https://github.com/zesun33/cuda-memory-benchmark/blob/main/results/2026-12-22-rtx-a5000/README.md).
 
 **Related projects:** [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization), [kernel-forge](https://github.com/zesun33/kernel-forge).
 
 ## parallel-computing-lab
 
-Learn CPU parallelism by completing OpenMP exercises.
+Check OpenMP synchronization, parallel loops and reductions.
 
 **Who it is for:** Learners moving from serial CPU code to OpenMP parallel regions and loops.
 
-**First task:** Read the OpenMP notes and uncomment the first exercise one section at a time.
+**First task:** Run make run_all_omp with one, two and four threads.
 
-**What to expect:** Thread output and loop-timing experiments after completing the marked sections.
+**What to expect:** An integer reduction checked against a serial sum and synchronized partial results.
 
-**Current scope:** Two OpenMP exercises with commented-out parallel sections. Reductions, synchronization, MPI, and measured scaling studies are future work.
+**Current scope:** The OpenMP examples check reduction and synchronization results. MPI and scaling experiments remain open.
 
 **Start here:** [OpenMP basics](https://github.com/zesun33/parallel-computing-lab/blob/main/notes/01_openmp_basics.md).
 
@@ -406,31 +406,31 @@ Plan a future tiled-attention implementation and correctness/performance study.
 
 ## lif-spiking-core
 
-Study and simulate LIF neuron tiles, AER routing, and a 2x2 neuromorphic mesh.
+Verify a buffered spiking processor and a synchronized 2×2 mesh.
 
 **Who it is for:** RTL and neuromorphic-computing developers studying event-driven neuron tiles and routing.
 
-**First task:** Read the architecture, then follow the neuron/tile testbench paths and verification notes.
+**First task:** Run the fixed and randomized regressions, then compare one and four masks.
 
-**What to expect:** LIF neuron/tile/router RTL, reference models, simulation tests, and recorded implementation artifacts.
+**What to expect:** An independent neuron model, packet ledger and a throughput versus latency comparison.
 
-**Current scope:** Implemented RTL and testbenches with historical results. Coverage is partial; implementation artifacts and timing estimates are not measurements of fabricated silicon.
+**Current scope:** The four-mask FIFO passed 544 event-timing cases and the 32-spike mesh drained in 37 clocks. Node mapping uses pre-placement estimates.
 
-**Start here:** [Architecture overview](https://github.com/zesun33/lif-spiking-core/blob/main/ARCHITECTURE.md).
+**Start here:** [Verification and negative controls](https://github.com/zesun33/lif-spiking-core/blob/main/VERIFICATION.md).
 
 **Related projects:** [hw-verification-suite](https://github.com/zesun33/hw-verification-suite), [mcp-cocotb](https://github.com/zesun33/mcp-cocotb), [rust-systems-track](https://github.com/zesun33/personal-projects/tree/main/rust-systems-track).
 
 ## cim-bit-serial-pe
 
-Specify a proposed bit-serial compute-in-memory processing element.
+Compare bit-serial and parallel INT4 dot products.
 
 **Who it is for:** Hardware learners comparing bit-serial arithmetic and locally stored weights.
 
-**First task:** Work through the activation-bit accumulation equation and the proposed interface.
+**First task:** Predict the two extreme sums before running the models.
 
-**What to expect:** An architectural specification to guide a future RTL implementation and reference model.
+**What to expect:** Paired 399-transaction references and a negative-control bench.
 
-**Current scope:** Architecture draft only: no RTL, simulation tests, measured area, or power results are present.
+**Current scope:** The signed eight-lane models and bench are executable. The learner implements the two datapaths.
 
 **Start here:** [Arithmetic and interface proposal](https://github.com/zesun33/cim-bit-serial-pe/blob/main/ARCHITECTURE.md).
 
@@ -454,15 +454,15 @@ Specify a proposed compute-in-memory tile and its digital/device-model boundarie
 
 ## tiny-tpu-systolic-array
 
-Specify a proposed INT8 systolic-array dataflow and interface.
+Trace signed matrix products through a 2×2 systolic array.
 
 **Who it is for:** Hardware learners studying matrix-multiplication dataflow and PE timing.
 
-**First task:** Trace one small matrix product through the proposed skewed input schedule.
+**First task:** Trace operand skew by hand and run the 2×2 model.
 
-**What to expect:** A systolic-array dataflow and interface proposal to implement and compare with a software GEMM reference.
+**What to expect:** A 144-transaction exercise with independent larger software comparisons.
 
-**Current scope:** Architecture draft only: no synthesizable array, executable regression, or measured implementation is present.
+**Current scope:** The software model and learner bench cover signed operands and output validity. The hardware implementation is open.
 
 **Start here:** [Systolic dataflow proposal](https://github.com/zesun33/tiny-tpu-systolic-array/blob/main/ARCHITECTURE.md).
 
@@ -470,17 +470,17 @@ Specify a proposed INT8 systolic-array dataflow and interface.
 
 ## hw-ml-tutorials
 
-Learn practical hardware and GPU workflows with step-by-step tutorials and runnable examples.
+Learn hardware design through manual and MCP-assisted experiments.
 
 **Who it is for:** Learners and engineers who want concrete examples connecting the portfolio tools.
 
-**First task:** Run the event-counter positive and negative tests, then follow the MCP workflow lesson.
+**First task:** Predict the subtract sequence for GCD(48,18), then run the GCD model.
 
-**What to expect:** Passing functional checks, an intentional failure, JSON EDA reports, and optional GPU/model exercises.
+**What to expect:** GCD, signed dot-product, systolic array and educational RV32I exercises with separate manual and agent runs.
 
-**Current scope:** Eight lessons and runnable hardware fixtures, a university resource library, a Windows setup guide, and an initial GCD course specification. The new ASIC course implementations are upcoming work; GPU measurements require actual CUDA hardware.
+**Current scope:** The course provides models, self-checking benches, mutation tests and starter interfaces. Learners supply the RTL first.
 
-**Start here:** [First simulation tutorial](https://github.com/zesun33/hw-ml-tutorials/blob/main/lessons/01-first-simulation.md).
+**Start here:** [University ASIC course](https://github.com/zesun33/hw-ml-tutorials/blob/main/courses/university-asic/README.md).
 
 **Related projects:** [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold), [mcp-rtl-review](https://github.com/zesun33/mcp-rtl-review), [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization), [kernel-forge](https://github.com/zesun33/kernel-forge), [lif-spiking-core](https://github.com/zesun33/lif-spiking-core).
 

@@ -4,7 +4,7 @@ This portfolio connects algorithm performance, hardware design, and tools for te
 
 Follow the separate [hardware and ML tutorial project](https://github.com/zesun33/hw-ml-tutorials) for eight consecutive lessons, runnable examples, deliberate failures, and troubleshooting.
 
-For learning on your Windows computer, start with its [small-step Windows guide](https://github.com/zesun33/hw-ml-tutorials/blob/main/WINDOWS.md). The [resource library](https://github.com/zesun33/hw-ml-tutorials/blob/main/resources/README.md) maps all catalog projects to courses and references, including public CMU/Stanford GitHub starters and MIT OCW. The guided [GCD → dot product → processor path](https://github.com/zesun33/hw-ml-tutorials/blob/main/courses/university-asic/README.md) begins with a specification; those new implementations are upcoming work.
+For learning on your Windows computer, start with its [small-step Windows guide](https://github.com/zesun33/hw-ml-tutorials/blob/main/WINDOWS.md). The [resource library](https://github.com/zesun33/hw-ml-tutorials/blob/main/resources/README.md) maps all catalog projects to courses and references, including public CMU/Stanford GitHub starters and MIT OCW. The guided [GCD → dot product → processor path](https://github.com/zesun33/hw-ml-tutorials/blob/main/courses/university-asic/README.md) includes runnable reference models, self-checking benches and starter RTL. Try the manual implementation before comparing an agent's design.
 
 ## Choose a route
 
@@ -13,9 +13,9 @@ For learning on your Windows computer, start with its [small-step Windows guide]
 | Run a small hardware simulation with the agent tools | [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold) | Node/npm and Podman for the generated simulation Makefile | Review the RTL with [mcp-rtl-review](https://github.com/zesun33/mcp-rtl-review) and synthesize with [mcp-yosys](https://github.com/zesun33/mcp-yosys) |
 | Use one EDA capability from an agent/client | [Individual MCP servers](PROJECT_GUIDE.md#mcp-verilog) | An MCP client, Node/npm, and that server's runtime prerequisites | Add only the servers needed for your design |
 | Measure GPU GEMM performance | [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization) | A CUDA GPU, compiler, and cuBLAS | Inspect [kernel-forge](https://github.com/zesun33/kernel-forge) for generation and modeled Roofline analysis |
-| Learn memory and CPU parallelism | [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark), [parallel-computing-lab](https://github.com/zesun33/parallel-computing-lab) | CUDA for the memory exercise; GCC/OpenMP for the CPU exercises | Complete the marked TODOs before interpreting results as benchmarks |
+| Learn memory and CPU parallelism | [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark), [parallel-computing-lab](https://github.com/zesun33/parallel-computing-lab) | CUDA for the memory exercise; GCC/OpenMP for the CPU exercises | Compare four read strides and check the OpenMP reduction against its serial result |
 | Study a hardware implementation | [lif-spiking-core](https://github.com/zesun33/lif-spiking-core) | RTL-reading basics; simulator and Python dependencies for tests | Explore [hw-verification-suite](https://github.com/zesun33/hw-verification-suite) and the reference models |
-| Discuss or implement a proposed architecture | [CIM and systolic drafts](PROJECT_GUIDE.md#cim-bit-serial-pe) | The architecture document and a software reference for the intended arithmetic | Define correctness criteria, then implement the first small RTL block |
+| Discuss or implement a proposed architecture | [INT4 and systolic labs](PROJECT_GUIDE.md#cim-bit-serial-pe) | The architecture document and a software reference for the intended arithmetic | Define correctness criteria, then implement the first small RTL block |
 | Plan future attention or inference work | [Triton attention](https://github.com/zesun33/triton-flash-attention-lite), [TensorRT inference](https://github.com/zesun33/resnet-tensorrt-bench) | No runtime needed to read the current plans | Implement and check a baseline before making performance claims |
 
 The complete [project guide](PROJECT_GUIDE.md) includes every repository's audience, first task, expected result, and current scope.
@@ -57,11 +57,11 @@ Keep file paths, top-module names, testbench names, and clock constraints explic
 |---|---|---|
 | Usable tool | Code, installation instructions, fixtures, and checks | Try the small documented case and inspect its result |
 | Measured experiment | Code plus recorded samples and methodology | Check correctness, hardware, shape, and measurement conditions |
-| Learning exercise | Notes and code containing TODOs | Finish the exercise and add a correctness check before benchmarking |
+| Learning exercise | A reference, starter interface or checked example | State what the model checks and what hardware is still missing |
 | Architecture draft | A proposed arithmetic/dataflow/interface specification | Review the assumptions; implementation and verification are next milestones |
 | Roadmap | An intended study with no current implementation | Discuss scope and establish a baseline before investing in a runtime setup |
 
-The GEMM repository includes recorded performance data. The memory and OpenMP repositories contain exercises. The three CIM/systolic repositories currently contain architecture documents. TensorRT and Triton attention are roadmap stubs. LIF has RTL, tests, and implementation artifacts, with separate notes about historical results and partial coverage.
+GEMM and memory benchmarks include measured GPU samples. OpenMP includes checked exercises. The INT4 and systolic labs provide executable reference models and leave the first RTL attempt to the learner. Neuro-CIM, TensorRT and Triton remain proposals. The LIF processor has checked event delivery and pre-placement estimates. See [implementation results](IMPLEMENTATION.md) for scope and commands.
 
 For your own learning, keep the next concrete task visible. For other users, show the input, expected output, prerequisites, and evidence behind a claim. Useful contribution requests include the project/version, the small input that reproduces a problem, the command or tool request, and the actual result.
 

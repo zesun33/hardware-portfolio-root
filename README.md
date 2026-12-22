@@ -4,6 +4,8 @@ A collection of hardware-engineering tools, ML performance studies, RTL designs,
 
 The projects connect two goals: understand how computation and data movement affect performance, and make hardware development easier to review, test, and reproduce. Some repositories provide usable tools; others are learning exercises or plans for future implementations.
 
+[Implementation results and reproduction commands](IMPLEMENTATION.md) cover the agent repair study, the spiking network and the GPU measurements. Build from the linked source repositories to reproduce the results. Published npm packages follow a separate release cycle.
+
 ## Find your starting point
 
 | I want to… | Start with | First useful result |
@@ -102,15 +104,15 @@ Full EDA/GPU tests have runtime prerequisites. The RTL-review backend fix and pu
 | [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold) | Create a starter RTL project and configuration for nine hardware MCP servers | shipped | [npm](https://www.npmjs.com/package/@zesun33/create-hw-agent) |
 | [gh-actions-for-hw](https://github.com/zesun33/gh-actions-for-hw) | Run hardware checks through reusable GitHub Actions | shipped | GitHub source |
 | [kernel-forge](https://github.com/zesun33/kernel-forge) | Generate CUDA kernel templates and inspect correctness, timing, and modeled Roofline limits | shipped | GitHub source |
-| [agentic-asic](https://github.com/zesun33/agentic-asic) | Coordinate RTL review, verification, synthesis, and implementation through EDA MCP servers | shipped | GitHub source |
+| [agentic-asic](https://github.com/zesun33/agentic-asic) | Audit RTL-to-layout checks and evaluate bounded agent repairs | shipped | GitHub source |
 
 ## ML systems
 
 | Project | Purpose | Maturity | Distribution |
 |---|---|---|---|
-| [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization) | Compare correctness and measured FP32 throughput across naive, tiled, and cuBLAS GEMM | active | GitHub source |
-| [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark) | Learn CUDA memory behavior through notes and a bandwidth exercise scaffold | active | GitHub source |
-| [parallel-computing-lab](https://github.com/zesun33/parallel-computing-lab) | Learn CPU parallelism by completing OpenMP exercises | active | GitHub source |
+| [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization) | Compare checked FP32 GEMM kernels with strict FP32 cuBLAS | active | GitHub source |
+| [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark) | Measure checked CUDA copy bandwidth versus stride | active | GitHub source |
+| [parallel-computing-lab](https://github.com/zesun33/parallel-computing-lab) | Check OpenMP synchronization, parallel loops and reductions | active | GitHub source |
 | [resnet-tensorrt-bench](https://github.com/zesun33/resnet-tensorrt-bench) | Plan a future ResNet inference study comparing precision, latency, and accuracy | planned | GitHub source |
 | [triton-flash-attention-lite](https://github.com/zesun33/triton-flash-attention-lite) | Plan a future tiled-attention implementation and correctness/performance study | planned | GitHub source |
 
@@ -118,16 +120,16 @@ Full EDA/GPU tests have runtime prerequisites. The RTL-review backend fix and pu
 
 | Project | Purpose | Maturity | Distribution |
 |---|---|---|---|
-| [lif-spiking-core](https://github.com/zesun33/lif-spiking-core) | Study and simulate LIF neuron tiles, AER routing, and a 2x2 neuromorphic mesh | shipped | GitHub source |
-| [cim-bit-serial-pe](https://github.com/zesun33/cim-bit-serial-pe) | Specify a proposed bit-serial compute-in-memory processing element | planned | GitHub source |
+| [lif-spiking-core](https://github.com/zesun33/lif-spiking-core) | Verify a buffered spiking processor and a synchronized 2×2 mesh | shipped | GitHub source |
+| [cim-bit-serial-pe](https://github.com/zesun33/cim-bit-serial-pe) | Compare bit-serial and parallel INT4 dot products | active | GitHub source |
 | [neuro-cim-tile](https://github.com/zesun33/neuro-cim-tile) | Specify a proposed compute-in-memory tile and its digital/device-model boundaries | planned | GitHub source |
-| [tiny-tpu-systolic-array](https://github.com/zesun33/tiny-tpu-systolic-array) | Specify a proposed INT8 systolic-array dataflow and interface | planned | GitHub source |
+| [tiny-tpu-systolic-array](https://github.com/zesun33/tiny-tpu-systolic-array) | Trace signed matrix products through a 2×2 systolic array | active | GitHub source |
 
 ## Practical tutorials
 
 | Project | Purpose | Maturity | Distribution |
 |---|---|---|---|
-| [hw-ml-tutorials](https://github.com/zesun33/hw-ml-tutorials) | Learn practical hardware and GPU workflows with step-by-step tutorials and runnable examples | active | GitHub source |
+| [hw-ml-tutorials](https://github.com/zesun33/hw-ml-tutorials) | Learn hardware design through manual and MCP-assisted experiments | active | GitHub source |
 
 ## Rust systems
 

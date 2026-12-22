@@ -24,7 +24,7 @@
         "audience": "Engineers choosing hardware-agent tools and readers evaluating the portfolio.",
         "first_task": "Follow the small FIFO walkthrough to see RTL review, simulation, and synthesis together.",
         "outcome": "A map of the tool family, a recorded example, and links to individual tools.",
-        "scope": "A documentation hub with example transcripts; each tool is installed and maintained in its own repository.",
+        "scope": "The hub links to checked examples, the agent benchmark and architecture comparisons. Each tool retains its own repository.",
         "start_file": "examples/end-to-end-demo/README.md",
         "start_label": "FIFO walkthrough",
         "related": [
@@ -46,11 +46,12 @@
       "visibility": "public",
       "verify_steps": [
         [
-          "./scripts/verify.sh"
+          "./scripts/verify.sh",
+          "--release"
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Local pinned release images and a working container runtime",
       "guide": {
         "audience": "Hardware developers who need consistent EDA tools locally or in CI.",
         "first_task": "Pull the Verilog image and run the counter fixture using the Quickstart.",
@@ -182,7 +183,7 @@
         "audience": "Verification engineers building LIF neuron or AER router testbenches.",
         "first_task": "Inspect the LIF scoreboard and compare its expected membrane state with your design.",
         "outcome": "Reusable Python drivers, monitors, scoreboards, and stimulus/coverage utilities.",
-        "scope": "Python verification components for specific interfaces. Adapting them to another design requires matching its signals and timing; quick checks skip simulation.",
+        "scope": "The PyUVM scoreboard checks spikes, refractory state and membrane values. Packet ledgers cover missing, duplicated and stalled events.",
         "start_file": "hw_verification/vip/lif/lif_scoreboard.py",
         "start_label": "LIF scoreboard",
         "related": [
@@ -246,7 +247,7 @@
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `yosys_toolchain_info` before running a design.",
         "outcome": "Tool availability, then synthesis statistics, hierarchy, and latch diagnostics.",
-        "scope": "Published MCP server. The npx command starts a stdio server that waits for a client; EDA execution also needs its documented host/container tools.",
+        "scope": "Synthesis, latch and loop checks, plus library-checked SPICE export with structured net identities.",
         "start_file": "README.md#execution-runtime",
         "start_label": "Runtime requirements and configuration",
         "related": [
@@ -311,7 +312,7 @@
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `openroad_toolchain_info` before running a design.",
         "outcome": "Tool availability, then placement/routing artifacts and stage-specific timing metrics.",
-        "scope": "Published MCP server. The npx command starts a stdio server that waits for a client; EDA execution also needs its documented host/container tools.",
+        "scope": "Requires a usable clock, constrained paths and measured setup and hold. Detailed SKY130 runs preserve a powered implementation reference and SPEF.",
         "start_file": "README.md#execution-runtime",
         "start_label": "Runtime requirements and configuration",
         "related": [
@@ -344,7 +345,7 @@
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `gds_toolchain_info` before running a design.",
         "outcome": "Tool availability, then layout summaries and check results for the chosen inputs/decks.",
-        "scope": "Published MCP server for layout and netlist checks. Smoke geometry checks use the selected deck; PDK-specific extraction/LVS requires appropriate technology and setup files. The npx command waits for an MCP client.",
+        "scope": "Nangate45 supports abstract geometry smoke tests. SKY130 uses merged cell geometry, Magic extraction and verified top-level Netgen comparisons.",
         "start_file": "README.md#execution-runtime",
         "start_label": "Runtime requirements and configuration",
         "related": [
@@ -376,7 +377,7 @@
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `formal_toolchain_info` before running a design.",
         "outcome": "Engine availability, then explicit proof, counterexample, unknown, error, or timeout results.",
-        "scope": "Published MCP server with explicit proof outcomes. A proof applies to the supplied properties, assumptions, engine, and bounds; unknown or timeout is not success. The npx command waits for an MCP client.",
+        "scope": "Reports bounded success separately from proof mode. A passing bound covers only the stated properties and depth.",
         "start_file": "README.md#execution-runtime",
         "start_label": "Runtime requirements and configuration",
         "related": [
@@ -472,7 +473,7 @@
         "audience": "New users who want a small RTL project and the hardware MCP configuration in one step.",
         "first_task": "Run `npx @zesun33/create-hw-agent my-asic`, inspect the generated files, then follow its README.",
         "outcome": "Starter counter RTL, a testbench, a Makefile, and a client configuration for all nine MCP servers.",
-        "scope": "Scaffolding is available from npm. Simulation and physical design still need a container runtime, images, and any relevant PDK.",
+        "scope": "Small and complete profiles pin three or nine published MCP packages. Local unreleased changes must be built separately.",
         "start_file": "template/README.md",
         "start_label": "Generated project instructions",
         "related": [
@@ -488,11 +489,11 @@
       "kind": "ci",
       "status": "shipped",
       "github": "https://github.com/zesun33/gh-actions-for-hw",
-      "verification": "not_configured",
+      "verification": "available",
       "description": "Run hardware checks through reusable GitHub Actions",
       "next_milestone": "Maintain regression coverage and distribution consistency",
       "visibility": "public",
-      "requirements": "See repository README",
+      "requirements": "Python for local contract tests. Live replay also requires Podman and Nangate45.",
       "guide": {
         "audience": "Repository maintainers adding hardware checks to GitHub CI.",
         "first_task": "Copy the Verilog simulation action usage into a workflow for your RTL and testbench.",
@@ -504,7 +505,18 @@
           "eda-docker-images",
           "mcp-verilog"
         ]
-      }
+      },
+      "verify_steps": [
+        [
+          "python3",
+          "-B",
+          "openroad-pnr/test_run.py",
+          "Flow.test_timing",
+          "Flow.test_invalid_inputs",
+          "Flow.test_stale_or_failed_outputs"
+        ]
+      ],
+      "requires_gpu": false
     },
     {
       "path": "kernel-forge",
@@ -527,7 +539,7 @@
         "audience": "CUDA developers learning or automating kernel generation and performance analysis.",
         "first_task": "Install from the checkout and run `forge doctor --json` before generating a kernel.",
         "outcome": "CUDA-visible device information; generated templates can then be checked and timed on your GPU.",
-        "scope": "A Python CLI with CUDA templates and modeled Roofline analysis. Actual execution requires a CUDA GPU/toolkit; modeled limits are separate from measured timings.",
+        "scope": "The CLI runs CUDA kernels and recomputes rates from stored GEMM and copy samples. Roofline limits remain modeled estimates.",
         "start_file": "README.md#quick-start",
         "start_label": "CLI Quickstart",
         "related": [
@@ -543,8 +555,8 @@
       "status": "shipped",
       "github": "https://github.com/zesun33/agentic-asic",
       "verification": "available",
-      "description": "Coordinate RTL review, verification, synthesis, and implementation through EDA MCP servers",
-      "next_milestone": "Maintain regression coverage and distribution consistency",
+      "description": "Audit RTL-to-layout checks and evaluate bounded agent repairs",
+      "next_milestone": "Resolve large-design routing and test broader repair tasks",
       "visibility": "public",
       "verify_steps": [
         [
@@ -555,11 +567,11 @@
       "requirements": "See repository verification script for runtime prerequisites",
       "guide": {
         "audience": "Hardware engineers combining several EDA stages into one repeatable workflow.",
-        "first_task": "Install the CLI from the checkout, run `asic doctor`, then inspect the counter demo.",
-        "outcome": "Per-stage results and a report tying review, verification, synthesis, and implementation together.",
-        "scope": "An orchestrator over the MCP servers. Results apply to the selected design, constraints, tools, and PDK; a successful run does not establish manufacturing qualification.",
-        "start_file": "README.md#quick-tour--cli-usage",
-        "start_label": "CLI walkthrough",
+        "first_task": "Run the live server doctor and counter demo, then audit the stored SKY130 example.",
+        "outcome": "A check-by-check report, independent evidence audit and recorded blinded repair experiment.",
+        "scope": "Local schema 2.0 checks preserve original constraints. The SKY130 counter passed extracted timing and top-level LVS at 2 ns. The register file remains open.",
+        "start_file": "README.md#quick-start",
+        "start_label": "Run and audit the counter",
         "related": [
           "hw-agent-scaffold",
           "mcp-openroad",
@@ -574,8 +586,8 @@
       "status": "active",
       "github": "https://github.com/zesun33/cuda-gemm-optimization",
       "verification": "available",
-      "description": "Compare correctness and measured FP32 throughput across naive, tiled, and cuBLAS GEMM",
-      "next_milestone": "Add register tiling and repeat the checked performance comparison",
+      "description": "Compare checked FP32 GEMM kernels with strict FP32 cuBLAS",
+      "next_milestone": "Investigate the small-matrix slowdown and collect occupancy counters",
       "visibility": "public",
       "verify_steps": [
         [
@@ -587,10 +599,10 @@
       "guide": {
         "audience": "Learners and GPU engineers comparing matrix-multiplication implementations.",
         "first_task": "Read the recorded comparison, then run the checked GEMM executable on your own selected GPU.",
-        "outcome": "Correctness checks plus latency/throughput comparisons for naive GEMM, shared-memory tiles, and strict FP32 cuBLAS.",
-        "scope": "Implemented CUDA comparison with recorded RTX A5000 measurements. Speedups depend on shape and hardware; later optimizations remain future work.",
-        "start_file": "BENCHMARKS.md",
-        "start_label": "Benchmark method and limitations",
+        "outcome": "Shape-specific results for naive, shared and register tiling and strict FP32 cuBLAS.",
+        "scope": "RTX A5000 CUDA events and kernel traces cover five implementations. The 4×4 register tile reached 8.10 TFLOP/s at 1024³ and lost to naive at 128³.",
+        "start_file": "results/2026-12-22-rtx-a5000/README.md",
+        "start_label": "Register tiling experiment",
         "related": [
           "kernel-forge",
           "cuda-memory-benchmark"
@@ -603,23 +615,29 @@
       "kind": "learning",
       "status": "active",
       "github": "https://github.com/zesun33/cuda-memory-benchmark",
-      "verification": "not_configured",
-      "description": "Learn CUDA memory behavior through notes and a bandwidth exercise scaffold",
-      "next_milestone": "Complete and correctness-check the existing global-memory bandwidth exercise",
+      "verification": "available",
+      "description": "Measure checked CUDA copy bandwidth versus stride",
+      "next_milestone": "Extend from logical bandwidth to measured memory transactions",
       "visibility": "public",
-      "requirements": "See repository README",
+      "requirements": "CUDA toolkit and a selected NVIDIA GPU",
       "guide": {
         "audience": "CUDA learners studying memory access and bandwidth.",
-        "first_task": "Read the memory-hierarchy notes, then implement the TODOs in the global-memory exercise.",
-        "outcome": "An exercise framework to turn into a correctness-checked bandwidth measurement.",
-        "scope": "Notes and an incomplete CUDA exercise are present. Timing, allocation, and copy-kernel TODOs must be completed before it provides a bandwidth result.",
-        "start_file": "notes/00_memory_hierarchy.md",
-        "start_label": "Memory-hierarchy notes",
+        "first_task": "Inspect the recorded sample groups and run the benchmark with a selected GPU.",
+        "outcome": "480 raw timings spanning four sizes, four strides and two block sizes.",
+        "scope": "The run checks all outputs and a guard region for 32 configurations on an RTX A5000. Rates count logical bytes.",
+        "start_file": "results/2026-12-22-rtx-a5000/README.md",
+        "start_label": "Bandwidth results",
         "related": [
           "cuda-gemm-optimization",
           "kernel-forge"
         ]
-      }
+      },
+      "verify_steps": [
+        [
+          "./scripts/verify.sh"
+        ]
+      ],
+      "requires_gpu": true
     },
     {
       "path": "parallel-computing-lab",
@@ -627,23 +645,30 @@
       "kind": "learning",
       "status": "active",
       "github": "https://github.com/zesun33/parallel-computing-lab",
-      "verification": "not_configured",
-      "description": "Learn CPU parallelism by completing OpenMP exercises",
-      "next_milestone": "Implement reductions and synchronization exercises",
+      "verification": "available",
+      "description": "Check OpenMP synchronization, parallel loops and reductions",
+      "next_milestone": "Measure scaling with fixed affinity across thread counts",
       "visibility": "public",
       "requirements": "See repository README",
       "guide": {
         "audience": "Learners moving from serial CPU code to OpenMP parallel regions and loops.",
-        "first_task": "Read the OpenMP notes and uncomment the first exercise one section at a time.",
-        "outcome": "Thread output and loop-timing experiments after completing the marked sections.",
-        "scope": "Two OpenMP exercises with commented-out parallel sections. Reductions, synchronization, MPI, and measured scaling studies are future work.",
+        "first_task": "Run make run_all_omp with one, two and four threads.",
+        "outcome": "An integer reduction checked against a serial sum and synchronized partial results.",
+        "scope": "The OpenMP examples check reduction and synchronization results. MPI and scaling experiments remain open.",
         "start_file": "notes/01_openmp_basics.md",
         "start_label": "OpenMP basics",
         "related": [
           "cuda-gemm-optimization",
           "rust-systems-track"
         ]
-      }
+      },
+      "verify_steps": [
+        [
+          "make",
+          "run_all_omp"
+        ]
+      ],
+      "requires_gpu": false
     },
     {
       "path": "resnet-tensorrt-bench",
@@ -700,8 +725,8 @@
       "status": "shipped",
       "github": "https://github.com/zesun33/lif-spiking-core",
       "verification": "available",
-      "description": "Study and simulate LIF neuron tiles, AER routing, and a 2x2 neuromorphic mesh",
-      "next_milestone": "Capture versioned timing reports and tool manifests for implementation results",
+      "description": "Verify a buffered spiking processor and a synchronized 2×2 mesh",
+      "next_milestone": "Compare physical timing and event latency under additional workloads",
       "visibility": "public",
       "verify_steps": [
         [
@@ -712,11 +737,11 @@
       "requirements": "See repository verification script for runtime prerequisites",
       "guide": {
         "audience": "RTL and neuromorphic-computing developers studying event-driven neuron tiles and routing.",
-        "first_task": "Read the architecture, then follow the neuron/tile testbench paths and verification notes.",
-        "outcome": "LIF neuron/tile/router RTL, reference models, simulation tests, and recorded implementation artifacts.",
-        "scope": "Implemented RTL and testbenches with historical results. Coverage is partial; implementation artifacts and timing estimates are not measurements of fabricated silicon.",
-        "start_file": "ARCHITECTURE.md",
-        "start_label": "Architecture overview",
+        "first_task": "Run the fixed and randomized regressions, then compare one and four masks.",
+        "outcome": "An independent neuron model, packet ledger and a throughput versus latency comparison.",
+        "scope": "The four-mask FIFO passed 544 event-timing cases and the 32-spike mesh drained in 37 clocks. Node mapping uses pre-placement estimates.",
+        "start_file": "VERIFICATION.md",
+        "start_label": "Verification and negative controls",
         "related": [
           "hw-verification-suite",
           "mcp-cocotb",
@@ -728,25 +753,32 @@
       "path": "cim-bit-serial-pe",
       "family": "silicon",
       "kind": "architecture",
-      "status": "planned",
+      "status": "active",
       "github": "https://github.com/zesun33/cim-bit-serial-pe",
-      "verification": "not_configured",
-      "description": "Specify a proposed bit-serial compute-in-memory processing element",
-      "next_milestone": "Implement the documented arithmetic in RTL and check it against a software reference",
+      "verification": "available",
+      "description": "Compare bit-serial and parallel INT4 dot products",
+      "next_milestone": "Write and check both RTL datapaths against the reference",
       "visibility": "public",
-      "requirements": "See repository README",
+      "requirements": "Python, Podman and the hw-ml-tutorials checkout",
       "guide": {
         "audience": "Hardware learners comparing bit-serial arithmetic and locally stored weights.",
-        "first_task": "Work through the activation-bit accumulation equation and the proposed interface.",
-        "outcome": "An architectural specification to guide a future RTL implementation and reference model.",
-        "scope": "Architecture draft only: no RTL, simulation tests, measured area, or power results are present.",
+        "first_task": "Predict the two extreme sums before running the models.",
+        "outcome": "Paired 399-transaction references and a negative-control bench.",
+        "scope": "The signed eight-lane models and bench are executable. The learner implements the two datapaths.",
         "start_file": "ARCHITECTURE.md",
         "start_label": "Arithmetic and interface proposal",
         "related": [
           "tiny-tpu-systolic-array",
           "neuro-cim-tile"
         ]
-      }
+      },
+      "verify_steps": [
+        [
+          "./scripts/verify.sh",
+          "--bench"
+        ]
+      ],
+      "requires_gpu": false
     },
     {
       "path": "neuro-cim-tile",
@@ -776,25 +808,32 @@
       "path": "tiny-tpu-systolic-array",
       "family": "silicon",
       "kind": "architecture",
-      "status": "planned",
+      "status": "active",
       "github": "https://github.com/zesun33/tiny-tpu-systolic-array",
-      "verification": "not_configured",
-      "description": "Specify a proposed INT8 systolic-array dataflow and interface",
-      "next_milestone": "Implement a small array and check its dataflow against a GEMM reference",
+      "verification": "available",
+      "description": "Trace signed matrix products through a 2×2 systolic array",
+      "next_milestone": "Implement the manual 2×2 datapath and verify pipeline skew",
       "visibility": "public",
-      "requirements": "See repository README",
+      "requirements": "Python, Podman and the hw-ml-tutorials checkout",
       "guide": {
         "audience": "Hardware learners studying matrix-multiplication dataflow and PE timing.",
-        "first_task": "Trace one small matrix product through the proposed skewed input schedule.",
-        "outcome": "A systolic-array dataflow and interface proposal to implement and compare with a software GEMM reference.",
-        "scope": "Architecture draft only: no synthesizable array, executable regression, or measured implementation is present.",
+        "first_task": "Trace operand skew by hand and run the 2×2 model.",
+        "outcome": "A 144-transaction exercise with independent larger software comparisons.",
+        "scope": "The software model and learner bench cover signed operands and output validity. The hardware implementation is open.",
         "start_file": "ARCHITECTURE.md",
         "start_label": "Systolic dataflow proposal",
         "related": [
           "cim-bit-serial-pe",
           "cuda-gemm-optimization"
         ]
-      }
+      },
+      "verify_steps": [
+        [
+          "./scripts/verify.sh",
+          "--bench"
+        ]
+      ],
+      "requires_gpu": false
     },
     {
       "path": "hw-ml-tutorials",
@@ -803,12 +842,16 @@
       "status": "active",
       "github": "https://github.com/zesun33/hw-ml-tutorials",
       "verification": "available",
-      "description": "Learn practical hardware and GPU workflows with step-by-step tutorials and runnable examples",
-      "next_milestone": "Implement and verify the guided GCD course before the accelerator and processor stages",
+      "description": "Learn hardware design through manual and MCP-assisted experiments",
+      "next_milestone": "Implement the manual GCD core and inspect its first waveform",
       "visibility": "public",
       "verify_steps": [
         [
           "./scripts/verify.sh"
+        ],
+        [
+          "./scripts/verify.sh",
+          "--course"
         ],
         [
           "npm",
@@ -824,11 +867,11 @@
       "requirements": "Python 3, Node 20+, npm, and Podman/Docker; GPU lessons have separate CUDA requirements",
       "guide": {
         "audience": "Learners and engineers who want concrete examples connecting the portfolio tools.",
-        "first_task": "Run the event-counter positive and negative tests, then follow the MCP workflow lesson.",
-        "outcome": "Passing functional checks, an intentional failure, JSON EDA reports, and optional GPU/model exercises.",
-        "scope": "Eight lessons and runnable hardware fixtures, a university resource library, a Windows setup guide, and an initial GCD course specification. The new ASIC course implementations are upcoming work; GPU measurements require actual CUDA hardware.",
-        "start_file": "lessons/01-first-simulation.md",
-        "start_label": "First simulation tutorial",
+        "first_task": "Predict the subtract sequence for GCD(48,18), then run the GCD model.",
+        "outcome": "GCD, signed dot-product, systolic array and educational RV32I exercises with separate manual and agent runs.",
+        "scope": "The course provides models, self-checking benches, mutation tests and starter interfaces. Learners supply the RTL first.",
+        "start_file": "courses/university-asic/README.md",
+        "start_label": "University ASIC course",
         "related": [
           "hw-agent-scaffold",
           "mcp-rtl-review",
@@ -846,7 +889,7 @@
       "github": null,
       "verification": "learning",
       "description": "Follow private Rust fundamentals toward planned GEMM and LIF/AER systems projects",
-      "next_milestone": "Finish Book chapters 1\u20132 and rustlings intro/variables (private)",
+      "next_milestone": "Finish Book chapters 1–2 and rustlings intro/variables (private)",
       "visibility": "public metadata; private basics",
       "requirements": "See repository README",
       "guide": {

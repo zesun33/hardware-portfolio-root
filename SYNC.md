@@ -1,6 +1,6 @@
 # Using this portfolio on another machine
 
-`personal-projects` tracks the catalog, focused workspace files, status, and scripts. Its 27 child repositories keep separate Git histories. Pulling the parent updates organization files; child code is updated separately.
+`personal-projects` tracks the catalog, focused workspace files, status, and scripts. Its 28 child repositories keep separate Git histories. Pulling the parent updates organization files; child code is updated separately.
 
 ## Existing checkout
 
@@ -56,7 +56,7 @@ The registry check compares latest published versions, executable mappings, and 
 CUDA_ARCH=sm_86 ./scripts/verify_portfolio_full.sh --include-gpu --project cuda-gemm-optimization
 ```
 
-The compatibility shell script reads commands from `projects.json`. No GPU index is hard-coded; set `CUDA_VISIBLE_DEVICES` if needed. The CUDA architecture defaults to that project's Makefile unless `CUDA_ARCH` is set. Missing automated suites and opt-out GPU checks are shown separately from passes. Each run stores logs in a new temporary directory.
+The compatibility shell script reads commands from `projects.json`. For shared-server GPU runs, set `CUDA_VISIBLE_DEVICES` to a permitted device UUID as shown in the [measurement instructions](IMPLEMENTATION.md#gpu-and-cpu-measurements). The CUDA architecture defaults to that project's Makefile unless `CUDA_ARCH` is set. Missing automated suites and opt-out GPU checks are shown separately from passes. Each run stores logs in a new temporary directory.
 
 EDA suites can require container images, installed Python packages, and a PDK; container builds and hardware-dependent tests can take time. See each repository's verification script for its actual prerequisites.
 

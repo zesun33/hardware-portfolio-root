@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 from catalog import ROOT, FAMILIES, load_catalog, project_url
 
-FEATURED = ['hw-agent-scaffold', 'cuda-gemm-optimization', 'lif-spiking-core',
-            'kernel-forge', 'agentic-asic', 'hw-agent-tooling']
+FEATURED = ['agentic-asic', 'lif-spiking-core', 'cuda-gemm-optimization',
+            'hw-agent-scaffold', 'kernel-forge', 'hw-agent-tooling']
 
 
 def document(data):
@@ -18,8 +18,8 @@ def document(data):
         if project['path'] == 'hw-ml-tutorials':
             label = 'Guided examples'
         elif project['path'] == 'lif-spiking-core':
-            label = 'Implemented RTL; partial coverage'
-        elif project['path'] == 'cuda-gemm-optimization':
+            label = 'Verified simulation'
+        elif project['path'] in ('cuda-gemm-optimization', 'cuda-memory-benchmark'):
             label = 'Measured experiment'
         elif project['status'] == 'active':
             label = 'Learning exercise'
