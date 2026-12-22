@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 from catalog import load_catalog
-from check_catalog import check
+from check_catalog import check, check_package_lock
 from generate_catalog import outputs
 from sync_projects import sync
 
@@ -39,6 +39,18 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(errors, [])
         errors, _ = check(self.root)
         self.assertTrue(any('missing checkout' in e for e in errors))
+
+    def test_node_engine_must_match_the_lockfile(self):
+        package = {'name': 'example', 'version': '1.0.0', 'engines': {'node': '>=20'}}
+        entry = dict(package)
+        lock = {'name': 'example', 'version': '1.0.0', 'packages': {'': entry}}
+        check_package_lock(package, lock)
+        entry['engines'] = {'node': '>=18'}
+        with self.assertRaisesRegex(ValueError, 'lockfile engines'):
+            check_package_lock(package, lock)
+        del entry['engines']
+        with self.assertRaisesRegex(ValueError, 'lockfile engines'):
+            check_package_lock(package, lock)
 
     def test_generated_profile_drift_is_detected(self):
         path = self.root / 'ml-systems.code-workspace'

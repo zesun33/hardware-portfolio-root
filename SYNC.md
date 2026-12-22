@@ -29,7 +29,7 @@ python3 scripts/sync_projects.py --clone-missing
 python3 scripts/check_catalog.py
 ```
 
-All checkout/workspace paths are relative. You can place this directory anywhere. Python 3.9+ and Git are required by the catalog scripts. Node/npm, EDA containers, GPU tools, and other runtime dependencies are installed separately when needed.
+All checkout/workspace paths are relative. You can place this directory anywhere. The catalog scripts need Python 3.9+ and Git. The [development setup](GETTING_STARTED.md#choose-a-development-environment) recommends Python 3.12 and Node.js 22 and lists each package's minimum versions.
 
 ## Working on one area
 

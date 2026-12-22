@@ -6,6 +6,8 @@ The projects connect two goals: understand how computation and data movement aff
 
 [Implementation results and reproduction commands](IMPLEMENTATION.md) cover the agent repair study, the spiking network and the GPU measurements. Build from the linked source repositories to reproduce the results. Published npm packages follow a separate release cycle.
 
+For a new development setup, use **Python 3.12 and Node.js 22**. The [runtime table](GETTING_STARTED.md#choose-a-development-environment) lists the minimum versions and tools needed for each task.
+
 ## Find your starting point
 
 | I want to… | Start with | First useful result |

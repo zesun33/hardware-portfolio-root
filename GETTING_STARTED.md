@@ -6,6 +6,29 @@ Follow the separate [hardware and ML tutorial project](https://github.com/zesun3
 
 For learning on your Windows computer, start with its [small-step Windows guide](https://github.com/zesun33/hw-ml-tutorials/blob/main/WINDOWS.md). The [resource library](https://github.com/zesun33/hw-ml-tutorials/blob/main/resources/README.md) maps all catalog projects to courses and references, including public CMU/Stanford GitHub starters and MIT OCW. The guided [GCD → dot product → processor path](https://github.com/zesun33/hw-ml-tutorials/blob/main/courses/university-asic/README.md) includes runnable reference models, self-checking benches and starter RTL. Try the manual implementation before comparing an agent's design.
 
+## Choose a development environment
+
+Start with **Python 3.12 and Node.js 22** for the full hardware workflow. The version files in this checkout select those development versions for tools that read `.python-version` and `.nvmrc`. You can keep your system Python and other projects unchanged.
+
+| Task | Supported runtime | Other requirements |
+|---|---|---|
+| Catalog, reference models and offline ASIC audits | Python 3.9+ | Git for checkout and synchronization |
+| Kernel Forge measurement replay | Python 3.9+ | A GPU and CUDA are needed only for new hardware measurements |
+| Hardware verification package | Python 3.11+ | The coverage dependency requires 3.11. The container provides Python 3.12. |
+| Nine MCP servers and the MCP tutorial | Node.js 20+ with npm | For live runs, use the EDA images or the documented local tools |
+| Agentic ASIC live workflow | Python 3.9+ and Node.js 20+ | Podman and built sibling MCP servers. SKY130 runs also need a PDK. |
+
+Check only the tools needed for your first task. For example, you can run the GCD model with Python alone. With uv and nvm installed, these commands select the recommended versions from the portfolio directory.
+
+```sh
+uv run --no-project --python 3.12 python scripts/check_catalog.py --catalog-only
+nvm install
+node --version
+npm --version
+```
+
+To build a server, run `npm ci --engine-strict` and `npm run build` in its checkout. The [npm release workflow](NPM_RELEASES.md) has separate version requirements for maintainers.
+
 ## Choose a route
 
 | Goal | First repository | What you need | What to try next |

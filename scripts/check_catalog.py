@@ -20,6 +20,16 @@ def run(args, cwd=ROOT):
     return result.stdout.strip()
 
 
+def check_package_lock(package, lock):
+    root = lock['packages']['']
+    for entry in [lock, root]:
+        if (entry.get('name'), entry.get('version')) != (package['name'], package['version']):
+            raise ValueError('package-lock root identity differs from package.json')
+    for key in ['dependencies', 'devDependencies', 'engines']:
+        if root.get(key, {}) != package.get(key, {}):
+            raise ValueError(f'lockfile {key} differs from package.json')
+
+
 def check(root=ROOT, catalog_only=False, network=False):
     data = load_catalog(root)
     errors, notes = [], []
@@ -85,13 +95,7 @@ def check(root=ROOT, catalog_only=False, network=False):
                 raise ValueError('source-only package must be marked private')
             lock_path = checkout / 'package-lock.json'
             if lock_path.exists():
-                lock = json.loads(lock_path.read_text())
-                for entry in [lock, lock['packages']['']]:
-                    if (entry.get('name'), entry.get('version')) != (package['name'], package['version']):
-                        raise ValueError('package-lock root identity differs from package.json')
-                for key in ['dependencies', 'devDependencies']:
-                    if lock['packages'][''].get(key, {}) != package.get(key, {}):
-                        raise ValueError(f'lockfile {key} differs from package.json')
+                check_package_lock(package, json.loads(lock_path.read_text()))
             if network and project['npm_published']:
                 published = json.loads(run(['npm', 'view', package['name'], '--json'], checkout))
                 if published['version'] != package['version']:

@@ -4,10 +4,14 @@ jobs:
   catalog:
     # Keep testing the minimum Python version. The 26.04 image lacks a 3.9 build.
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.12']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
+          python-version: ${{ matrix.python }}
       - run: python3 scripts/check_catalog.py --catalog-only
       - run: python3 -m unittest discover -s tests

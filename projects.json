@@ -114,7 +114,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 20+ and npm. Node.js 22 is recommended. See the server README for EDA tools and container setup.",
       "guide": {
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `verilog_toolchain_info` before running a design.",
@@ -178,7 +178,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Python 3.11+ for local installation, or the Podman verification image with Python 3.12",
       "guide": {
         "audience": "Verification engineers building LIF neuron or AER router testbenches.",
         "first_task": "Inspect the LIF scoreboard and compare its expected membrane state with your design.",
@@ -210,7 +210,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 20+ and npm. Node.js 22 is recommended. See the server README for EDA tools and container setup.",
       "guide": {
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `cocotb_toolchain_info` before running a design.",
@@ -242,7 +242,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 20+ and npm. Node.js 22 is recommended. See the server README for EDA tools and container setup.",
       "guide": {
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `yosys_toolchain_info` before running a design.",
@@ -274,7 +274,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 20+ and npm. Node.js 22 is recommended. See the server README for EDA tools and container setup.",
       "guide": {
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `rtl_toolchain_info` before running a design.",
@@ -307,7 +307,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 20+ and npm. Node.js 22 is recommended. See the server README for EDA tools and container setup.",
       "guide": {
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `openroad_toolchain_info` before running a design.",
@@ -340,7 +340,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 20+ and npm. Node.js 22 is recommended. See the server README for EDA tools and container setup.",
       "guide": {
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `gds_toolchain_info` before running a design.",
@@ -372,7 +372,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 20+ and npm. Node.js 22 is recommended. See the server README for EDA tools and container setup.",
       "guide": {
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `formal_toolchain_info` before running a design.",
@@ -404,7 +404,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 20+ and npm. Node.js 22 is recommended. See the server README for EDA tools and container setup.",
       "guide": {
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `fpga_toolchain_info` before running a design.",
@@ -436,7 +436,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 20+ and npm. Node.js 22 is recommended. See the server README for EDA tools and container setup.",
       "guide": {
         "audience": "Hardware engineers using an MCP-capable client or coding agent.",
         "first_task": "Configure the server in your MCP client, then call `spice_toolchain_info` before running a design.",
@@ -468,7 +468,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Node.js 18+ for the generator, Node.js 20+ for the MCP servers, Podman for simulation",
       "guide": {
         "audience": "New users who want a small RTL project and the hardware MCP configuration in one step.",
         "first_task": "Run `npx @zesun33/create-hw-agent my-asic`, inspect the generated files, then follow its README.",
@@ -534,7 +534,7 @@
         ]
       ],
       "requires_gpu": true,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Python 3.9+ for offline replay. Hardware measurements require an NVIDIA GPU, CUDA driver and nvcc.",
       "guide": {
         "audience": "CUDA developers learning or automating kernel generation and performance analysis.",
         "first_task": "Install from the checkout and run `forge doctor --json` before generating a kernel.",
@@ -564,7 +564,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "See repository verification script for runtime prerequisites",
+      "requirements": "Python 3.9+ for offline audits. Live runs also use Node.js 20+, npm, Podman and built MCP servers.",
       "guide": {
         "audience": "Hardware engineers combining several EDA stages into one repeatable workflow.",
         "first_task": "Run the live server doctor and counter demo, then audit the stored SKY130 example.",
@@ -759,7 +759,7 @@
       "description": "Compare bit-serial and parallel INT4 dot products",
       "next_milestone": "Write and check both RTL datapaths against the reference",
       "visibility": "public",
-      "requirements": "Python, Podman and the hw-ml-tutorials checkout",
+      "requirements": "Python 3.9+ for reference models. Bench checks also use the hw-ml-tutorials checkout and an Icarus installation or container.",
       "guide": {
         "audience": "Hardware learners comparing bit-serial arithmetic and locally stored weights.",
         "first_task": "Predict the two extreme sums before running the models.",
@@ -814,7 +814,7 @@
       "description": "Trace signed matrix products through a 2×2 systolic array",
       "next_milestone": "Implement the manual 2×2 datapath and verify pipeline skew",
       "visibility": "public",
-      "requirements": "Python, Podman and the hw-ml-tutorials checkout",
+      "requirements": "Python 3.9+ for reference models. Bench checks also use the hw-ml-tutorials checkout and an Icarus installation or container.",
       "guide": {
         "audience": "Hardware learners studying matrix-multiplication dataflow and PE timing.",
         "first_task": "Trace operand skew by hand and run the 2×2 model.",
@@ -864,7 +864,7 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "Python 3, Node 20+, npm, and Podman/Docker; GPU lessons have separate CUDA requirements",
+      "requirements": "Python 3.9+ for reference models, Node.js 20+ and npm for MCP, Podman or Docker for simulation, CUDA for GPU exercises",
       "guide": {
         "audience": "Learners and engineers who want concrete examples connecting the portfolio tools.",
         "first_task": "Predict the subtract sequence for GCD(48,18), then run the GCD model.",
