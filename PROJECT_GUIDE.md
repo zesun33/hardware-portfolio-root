@@ -1,6 +1,6 @@
 # Project guide
 
-Choose a starting route in [GETTING_STARTED.md](GETTING_STARTED.md). This reference explains the audience, first task, result, and current scope of every catalog project.
+Each entry describes a project, its engineering results or proposed design, and how to inspect it. See [GETTING_STARTED.md](GETTING_STARTED.md) for setup.
 
 Generated from `projects.json`; project README introductions use the same metadata.
 
@@ -296,143 +296,125 @@ Run hardware checks through reusable GitHub Actions.
 
 Generate CUDA kernel templates and inspect correctness, timing, and modeled Roofline limits.
 
-**Who it is for:** CUDA developers learning or automating kernel generation and performance analysis.
+CUDA-visible device information; generated templates can then be checked and timed on your GPU.
 
-**First task:** Install from the checkout and run `forge doctor --json` before generating a kernel.
+The CLI runs CUDA kernels and recomputes rates from stored GEMM and copy samples. Roofline limits remain modeled estimates.
 
-**What to expect:** CUDA-visible device information; generated templates can then be checked and timed on your GPU.
+[CLI Quickstart](https://github.com/zesun33/kernel-forge/blob/main/README.md#quick-start)
 
-**Current scope:** The CLI runs CUDA kernels and recomputes rates from stored GEMM and copy samples. Roofline limits remain modeled estimates.
-
-**Start here:** [CLI Quickstart](https://github.com/zesun33/kernel-forge/blob/main/README.md#quick-start).
+Install from the checkout and run `forge doctor --json` before generating a kernel.
 
 **Related projects:** [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization), [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark).
 
 ## agentic-asic
 
-Audit RTL-to-layout checks and evaluate bounded agent repairs.
+Trace RTL repairs from failing tests to synthesis, timing and layout checks.
 
-**Who it is for:** Hardware engineers combining several EDA stages into one repeatable workflow.
+The workflow records the original clock constraint, stage decisions and file hashes. An independent testbench caught an elastic-buffer bug on cycle 3 and accepted the repair over 2,062 cycles.
 
-**First task:** Run the live server doctor and counter demo, then audit the stored SKY130 example.
+The SKY130 counter met 2 ns at one extracted corner and passed top-level LVS. The 32×32 register file missed timing at 10 ns.
 
-**What to expect:** A check-by-check report, independent evidence audit and recorded blinded repair experiment.
+[Elastic-buffer repair and implementation](https://github.com/zesun33/agentic-asic/blob/main/benchmark/README.md#carry-a-repair-through-implementation)
 
-**Current scope:** Local schema 2.0 checks preserve original constraints. The SKY130 counter passed extracted timing and top-level LVS at 2 ns. The register file remains open.
-
-**Start here:** [Run and audit the counter](https://github.com/zesun33/agentic-asic/blob/main/README.md#quick-start).
+Run `./bin/asic audit results/sky130-counter/run.json` to check the preserved files and verdict.
 
 **Related projects:** [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold), [mcp-openroad](https://github.com/zesun33/mcp-openroad), [mcp-gds](https://github.com/zesun33/mcp-gds).
 
 ## cuda-gemm-optimization
 
-Compare checked FP32 GEMM kernels with strict FP32 cuBLAS.
+Benchmark five FP32 matrix multiplication implementations on an RTX A5000.
 
-**Who it is for:** Learners and GPU engineers comparing matrix-multiplication implementations.
+CUDA events and a kernel trace measure the impact of shared-memory and register tiling. The comparison includes small, square and rectangular inputs.
 
-**First task:** Read the recorded comparison, then run the checked GEMM executable on your own selected GPU.
+At 1024³, register tiling reached 8.10 TFLOP/s, versus 1.70 for the naive kernel and 14.07 for cuBLAS. At 128³, the naive kernel was faster than register tiling.
 
-**What to expect:** Shape-specific results for naive, shared and register tiling and strict FP32 cuBLAS.
+[Register tiling results](https://github.com/zesun33/cuda-gemm-optimization/blob/main/results/2026-12-22-rtx-a5000/README.md)
 
-**Current scope:** RTX A5000 CUDA events and kernel traces cover five implementations. The 4×4 register tile reached 8.10 TFLOP/s at 1024³ and lost to naive at 128³.
-
-**Start here:** [Register tiling experiment](https://github.com/zesun33/cuda-gemm-optimization/blob/main/results/2026-12-22-rtx-a5000/README.md).
+Compare the register-tiled kernel with the naive kernel and strict FP32 cuBLAS at the same matrix size.
 
 **Related projects:** [kernel-forge](https://github.com/zesun33/kernel-forge), [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark).
 
 ## cuda-memory-benchmark
 
-Measure checked CUDA copy bandwidth versus stride.
+Measure how source stride affects GPU copy bandwidth with contiguous writes.
 
-**Who it is for:** CUDA learners studying memory access and bandwidth.
+The benchmark checks the output and a guard region before recording 480 timings across 32 configurations.
 
-**First task:** Inspect the recorded sample groups and run the benchmark with a selected GPU.
+On an RTX A5000, increasing stride from 1 to 8 reduced median logical bandwidth from 591.48 to 138.55 GB/s for 4,194,307 values and 256-thread blocks.
 
-**What to expect:** 480 raw timings spanning four sizes, four strides and two block sizes.
+[Bandwidth measurements and raw data](https://github.com/zesun33/cuda-memory-benchmark/blob/main/results/2026-12-22-rtx-a5000/README.md)
 
-**Current scope:** The run checks all outputs and a guard region for 32 configurations on an RTX A5000. Rates count logical bytes.
-
-**Start here:** [Bandwidth results](https://github.com/zesun33/cuda-memory-benchmark/blob/main/results/2026-12-22-rtx-a5000/README.md).
+Compare the 256-thread runs at a fixed length of 4,194,307 values.
 
 **Related projects:** [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization), [kernel-forge](https://github.com/zesun33/kernel-forge).
 
 ## parallel-computing-lab
 
-Check OpenMP synchronization, parallel loops and reductions.
+Check loop dependencies, barriers and parallel reductions against serial results.
 
-**Who it is for:** Learners moving from serial CPU code to OpenMP parallel regions and loops.
+Three C++ programs isolate thread creation, dependent parallel loops and the order in which partial sums become visible.
 
-**First task:** Run make run_all_omp with one, two and four threads.
+The reduction matched the serial sum with one, two and four threads. Scaling and MPI measurements remain open.
 
-**What to expect:** An integer reduction checked against a serial sum and synchronized partial results.
+[Reduction and barrier checks](https://github.com/zesun33/parallel-computing-lab/blob/main/openmp/03_reduction.cpp)
 
-**Current scope:** The OpenMP examples check reduction and synchronization results. MPI and scaling experiments remain open.
-
-**Start here:** [OpenMP basics](https://github.com/zesun33/parallel-computing-lab/blob/main/notes/01_openmp_basics.md).
+Run `make run_all_omp` to check team creation, loop ordering and reduction results.
 
 **Related projects:** [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization), [rust-systems-track](https://github.com/zesun33/personal-projects/tree/main/rust-systems-track).
 
 ## resnet-tensorrt-bench
 
-Plan a future ResNet inference study comparing precision, latency, and accuracy.
+Define a ResNet inference comparison across FP32, FP16 and INT8.
 
-**Who it is for:** Readers planning an inference-optimization study with latency and accuracy checks.
+A benchmark specification defines the precision variants, validation targets and timing measurements.
 
-**First task:** Review the planned export, calibration, and comparison stages before choosing the first implementation.
+The proposed comparison starts from a common model and preprocessing pipeline. Engine builds and performance measurements are pending.
 
-**What to expect:** A roadmap for a future FP32/FP16/INT8 benchmark, with an initial baseline milestone.
+[Precision and measurement plan](https://github.com/zesun33/resnet-tensorrt-bench/blob/main/README.md#benchmark-design)
 
-**Current scope:** Planning documents only. Model export, engines, datasets, accuracy checks, and benchmark code are not implemented here yet.
-
-**Start here:** [Planned implementation stages](https://github.com/zesun33/resnet-tensorrt-bench/blob/main/README.md#learning-roadmap-planned).
+Review the export, calibration and baseline requirements.
 
 **Related projects:** [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization), [triton-flash-attention-lite](https://github.com/zesun33/triton-flash-attention-lite).
 
 ## triton-flash-attention-lite
 
-Plan a future tiled-attention implementation and correctness/performance study.
+Specify a tiled attention kernel with online softmax and a reference comparison.
 
-**Who it is for:** Learners planning to study tiled attention and online softmax.
+The design separates the online update from the kernel schedule so each can be compared with a reference.
 
-**First task:** Read the roadmap and define a reference attention calculation before implementing a Triton kernel.
+The specification covers correctness and timing criteria. Kernel implementation and measurements are pending.
 
-**What to expect:** A sequence of planned baseline, softmax, tiling, and correctness/performance tasks.
+[Attention benchmark design](https://github.com/zesun33/triton-flash-attention-lite/blob/main/README.md#benchmark-design)
 
-**Current scope:** Planning documents only; no attention kernel or measured benchmark is present.
-
-**Start here:** [Planned attention study](https://github.com/zesun33/triton-flash-attention-lite/blob/main/README.md#learning-roadmap-planned).
+Review the reference calculation, tiling scheme and numerical checks.
 
 **Related projects:** [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization), [resnet-tensorrt-bench](https://github.com/zesun33/resnet-tensorrt-bench).
 
 ## lif-spiking-core
 
-Verify a buffered spiking processor and a synchronized 2×2 mesh.
+Buffer simultaneous spikes and preserve event order under backpressure in a 2×2 mesh.
 
-**Who it is for:** RTL and neuromorphic-computing developers studying event-driven neuron tiles and routing.
+A packet ledger checks event delivery through stalls and reset. Regression tests cover 544 event-timing cases and 29 cocotb simulations.
 
-**First task:** Run the fixed and randomized regressions, then compare one and four masks.
+Four slots reduced burst completion from 314 to 195 clocks for 128 events. Mean latency after firing rose from 8.41 to 33.63 clocks.
 
-**What to expect:** An independent neuron model, packet ledger and a throughput versus latency comparison.
+[Throughput and latency results](https://github.com/zesun33/lif-spiking-core/blob/main/results/node-comparison/README.md)
 
-**Current scope:** The four-mask FIFO passed 544 event-timing cases and the 32-spike mesh drained in 37 clocks. Node mapping uses pre-placement estimates.
-
-**Start here:** [Verification and negative controls](https://github.com/zesun33/lif-spiking-core/blob/main/VERIFICATION.md).
+Run `./scripts/compare_nodes.sh` to compare one and four firing-mask slots under identical traffic.
 
 **Related projects:** [hw-verification-suite](https://github.com/zesun33/hw-verification-suite), [mcp-cocotb](https://github.com/zesun33/mcp-cocotb), [rust-systems-track](https://github.com/zesun33/personal-projects/tree/main/rust-systems-track).
 
 ## cim-bit-serial-pe
 
-Compare bit-serial and parallel INT4 dot products.
+Compare parallel multiplication with four-cycle bit-plane accumulation for eight signed INT4 lanes.
 
-**Who it is for:** Hardware learners comparing bit-serial arithmetic and locally stored weights.
+The output range spans −448 to +512. A signed 10-bit accumulator ends at +511, so the design requires 11 bits.
 
-**First task:** Predict the two extreme sums before running the models.
+Each reference model covers 399 transactions, including all 256 scalar pairs. The shared bench checks the interface. Both RTL datapaths remain open.
 
-**What to expect:** Paired 399-transaction references and a negative-control bench.
+[Arithmetic and cycle contract](https://github.com/zesun33/cim-bit-serial-pe/blob/main/ARCHITECTURE.md)
 
-**Current scope:** The signed eight-lane models and bench are executable. The learner implements the two datapaths.
-
-**Start here:** [Arithmetic and interface proposal](https://github.com/zesun33/cim-bit-serial-pe/blob/main/ARCHITECTURE.md).
+Run `./scripts/verify.sh` to compare independent arithmetic models and check injected errors.
 
 **Related projects:** [tiny-tpu-systolic-array](https://github.com/zesun33/tiny-tpu-systolic-array), [neuro-cim-tile](https://github.com/zesun33/neuro-cim-tile).
 
@@ -454,48 +436,42 @@ Specify a proposed compute-in-memory tile and its digital/device-model boundarie
 
 ## tiny-tpu-systolic-array
 
-Trace signed matrix products through a 2×2 systolic array.
+Model signed matrix multiplication with nearest-neighbor forwarding and output-stationary accumulation.
 
-**Who it is for:** Hardware learners studying matrix-multiplication dataflow and PE timing.
+The timing model checks skew and drain behavior against direct multiplication and detects four injected faults.
 
-**First task:** Trace operand skew by hand and run the 2×2 model.
+The software models agree on 144 products at 2×2 and 23 each at 4×4 and 8×8. The SystemVerilog monitor runs on replayed vectors. RTL implementation remains open.
 
-**What to expect:** A 144-transaction exercise with independent larger software comparisons.
+[Wavefront timing and interface](https://github.com/zesun33/tiny-tpu-systolic-array/blob/main/ARCHITECTURE.md)
 
-**Current scope:** The software model and learner bench cover signed operands and output validity. The hardware implementation is open.
-
-**Start here:** [Systolic dataflow proposal](https://github.com/zesun33/tiny-tpu-systolic-array/blob/main/ARCHITECTURE.md).
+Run `python3 -B tests/model.py --trace` to inspect operand movement and partial sums by clock.
 
 **Related projects:** [cim-bit-serial-pe](https://github.com/zesun33/cim-bit-serial-pe), [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization).
 
 ## hw-ml-tutorials
 
-Learn hardware design through manual and MCP-assisted experiments.
+Test hardware interfaces with executable reference models, SystemVerilog monitors and injected faults.
 
-**Who it is for:** Learners and engineers who want concrete examples connecting the portfolio tools.
+Five monitor configurations cover GCD, parallel and serial INT4 dot products, signed matrix multiplication and RV32I subset instruction retirement.
 
-**First task:** Predict the subtract sequence for GCD(48,18), then run the GCD model.
+The monitors detected all 35 injected faults on replayed transactions. The event-counter RTL also passed a separate positive test and failed on the injected bug.
 
-**What to expect:** GCD, signed dot-product, systolic array and educational RV32I exercises with separate manual and agent runs.
+[Verification results and fault coverage](https://github.com/zesun33/hw-ml-tutorials/blob/main/VERIFIED.md)
 
-**Current scope:** The course provides models, self-checking benches, mutation tests and starter interfaces. Learners supply the RTL first.
-
-**Start here:** [University ASIC course](https://github.com/zesun33/hw-ml-tutorials/blob/main/courses/university-asic/README.md).
+Run `./scripts/verify.sh --course` with the INT4 and systolic repositories alongside this checkout.
 
 **Related projects:** [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold), [mcp-rtl-review](https://github.com/zesun33/mcp-rtl-review), [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization), [kernel-forge](https://github.com/zesun33/kernel-forge), [lif-spiking-core](https://github.com/zesun33/lif-spiking-core).
 
 ## rust-systems-track
 
-Follow private Rust fundamentals toward planned GEMM and LIF/AER systems projects.
+Specify packed integer GEMM and a reference model for spiking RTL.
 
-**Who it is for:** The maintainer following the Rust curriculum and readers interested in its future systems projects.
+The design defines a CPU matrix kernel and a cycle-level reference for neuron state and address-event routing.
 
-**First task:** Use the plan and tracker to understand the sequence and phase exit criteria.
+Both projects are proposals. The acceptance criteria cover arithmetic agreement and event ordering.
 
-**What to expect:** Public curriculum metadata for private Rust fundamentals, followed by planned GEMM and LIF/AER projects.
+[Validation criteria](https://github.com/zesun33/personal-projects/blob/main/rust-systems-track/README.md#validation-criteria)
 
-**Current scope:** Basics remain private. The public systems bridge and golden-model repositories are future phases, not released tools.
-
-**Start here:** [Curriculum and exit criteria](https://github.com/zesun33/personal-projects/blob/main/rust-systems-track/PLAN.md).
+Compare the proposed arithmetic and event-stream validation strategies.
 
 **Related projects:** [parallel-computing-lab](https://github.com/zesun33/parallel-computing-lab), [lif-spiking-core](https://github.com/zesun33/lif-spiking-core).

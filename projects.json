@@ -536,7 +536,7 @@
       "requires_gpu": true,
       "requirements": "Python 3.9+ for offline replay. Hardware measurements require an NVIDIA GPU, CUDA driver and nvcc.",
       "guide": {
-        "audience": "CUDA developers learning or automating kernel generation and performance analysis.",
+        "audience": "CUDA engineers automating kernel generation, validation and performance analysis.",
         "first_task": "Install from the checkout and run `forge doctor --json` before generating a kernel.",
         "outcome": "CUDA-visible device information; generated templates can then be checked and timed on your GPU.",
         "scope": "The CLI runs CUDA kernels and recomputes rates from stored GEMM and copy samples. Roofline limits remain modeled estimates.",
@@ -546,7 +546,8 @@
           "cuda-gemm-optimization",
           "cuda-memory-benchmark"
         ]
-      }
+      },
+      "title": "Kernel Forge"
     },
     {
       "path": "agentic-asic",
@@ -555,7 +556,7 @@
       "status": "shipped",
       "github": "https://github.com/zesun33/agentic-asic",
       "verification": "available",
-      "description": "Audit RTL-to-layout checks and evaluate bounded agent repairs",
+      "description": "Trace RTL repairs from failing tests to synthesis, timing and layout checks",
       "next_milestone": "Resolve large-design routing and test broader repair tasks",
       "visibility": "public",
       "verify_steps": [
@@ -566,27 +567,28 @@
       "requires_gpu": false,
       "requirements": "Python 3.9+ for offline audits. Live runs also use Node.js 20+, npm, Podman and built MCP servers.",
       "guide": {
-        "audience": "Hardware engineers combining several EDA stages into one repeatable workflow.",
-        "first_task": "Run the live server doctor and counter demo, then audit the stored SKY130 example.",
-        "outcome": "A check-by-check report, independent evidence audit and recorded blinded repair experiment.",
-        "scope": "Local schema 2.0 checks preserve original constraints. The SKY130 counter passed extracted timing and top-level LVS at 2 ns. The register file remains open.",
-        "start_file": "README.md#quick-start",
-        "start_label": "Run and audit the counter",
+        "audience": "ASIC and verification engineers evaluating automated design changes.",
+        "first_task": "Run `./bin/asic audit results/sky130-counter/run.json` to check the preserved files and verdict.",
+        "outcome": "The workflow records the original clock constraint, stage decisions and file hashes. An independent testbench caught an elastic-buffer bug on cycle 3 and accepted the repair over 2,062 cycles.",
+        "scope": "The SKY130 counter met 2 ns at one extracted corner and passed top-level LVS. The 32×32 register file missed timing at 10 ns.",
+        "start_file": "benchmark/README.md#carry-a-repair-through-implementation",
+        "start_label": "Elastic-buffer repair and implementation",
         "related": [
           "hw-agent-scaffold",
           "mcp-openroad",
           "mcp-gds"
         ]
-      }
+      },
+      "title": "Agentic ASIC verification"
     },
     {
       "path": "cuda-gemm-optimization",
       "family": "ml-systems",
-      "kind": "learning",
+      "kind": "benchmark",
       "status": "active",
       "github": "https://github.com/zesun33/cuda-gemm-optimization",
       "verification": "available",
-      "description": "Compare checked FP32 GEMM kernels with strict FP32 cuBLAS",
+      "description": "Benchmark five FP32 matrix multiplication implementations on an RTX A5000",
       "next_milestone": "Investigate the small-matrix slowdown and collect occupancy counters",
       "visibility": "public",
       "verify_steps": [
@@ -597,36 +599,37 @@
       "requires_gpu": true,
       "requirements": "NVIDIA GPU, nvcc, cuBLAS; CUDA_ARCH defaults to sm_86, CUDA_VISIBLE_DEVICES selects the GPU",
       "guide": {
-        "audience": "Learners and GPU engineers comparing matrix-multiplication implementations.",
-        "first_task": "Read the recorded comparison, then run the checked GEMM executable on your own selected GPU.",
-        "outcome": "Shape-specific results for naive, shared and register tiling and strict FP32 cuBLAS.",
-        "scope": "RTX A5000 CUDA events and kernel traces cover five implementations. The 4×4 register tile reached 8.10 TFLOP/s at 1024³ and lost to naive at 128³.",
+        "audience": "GPU engineers comparing memory reuse and arithmetic throughput.",
+        "first_task": "Compare the register-tiled kernel with the naive kernel and strict FP32 cuBLAS at the same matrix size.",
+        "outcome": "CUDA events and a kernel trace measure the impact of shared-memory and register tiling. The comparison includes small, square and rectangular inputs.",
+        "scope": "At 1024³, register tiling reached 8.10 TFLOP/s, versus 1.70 for the naive kernel and 14.07 for cuBLAS. At 128³, the naive kernel was faster than register tiling.",
         "start_file": "results/2026-12-22-rtx-a5000/README.md",
-        "start_label": "Register tiling experiment",
+        "start_label": "Register tiling results",
         "related": [
           "kernel-forge",
           "cuda-memory-benchmark"
         ]
-      }
+      },
+      "title": "CUDA matrix multiplication"
     },
     {
       "path": "cuda-memory-benchmark",
       "family": "ml-systems",
-      "kind": "learning",
+      "kind": "benchmark",
       "status": "active",
       "github": "https://github.com/zesun33/cuda-memory-benchmark",
       "verification": "available",
-      "description": "Measure checked CUDA copy bandwidth versus stride",
+      "description": "Measure how source stride affects GPU copy bandwidth with contiguous writes",
       "next_milestone": "Extend from logical bandwidth to measured memory transactions",
       "visibility": "public",
       "requirements": "CUDA toolkit and a selected NVIDIA GPU",
       "guide": {
-        "audience": "CUDA learners studying memory access and bandwidth.",
-        "first_task": "Inspect the recorded sample groups and run the benchmark with a selected GPU.",
-        "outcome": "480 raw timings spanning four sizes, four strides and two block sizes.",
-        "scope": "The run checks all outputs and a guard region for 32 configurations on an RTX A5000. Rates count logical bytes.",
+        "audience": "CUDA engineers investigating memory access patterns.",
+        "first_task": "Compare the 256-thread runs at a fixed length of 4,194,307 values.",
+        "outcome": "The benchmark checks the output and a guard region before recording 480 timings across 32 configurations.",
+        "scope": "On an RTX A5000, increasing stride from 1 to 8 reduced median logical bandwidth from 591.48 to 138.55 GB/s for 4,194,307 values and 256-thread blocks.",
         "start_file": "results/2026-12-22-rtx-a5000/README.md",
-        "start_label": "Bandwidth results",
+        "start_label": "Bandwidth measurements and raw data",
         "related": [
           "cuda-gemm-optimization",
           "kernel-forge"
@@ -637,26 +640,27 @@
           "./scripts/verify.sh"
         ]
       ],
-      "requires_gpu": true
+      "requires_gpu": true,
+      "title": "CUDA memory bandwidth"
     },
     {
       "path": "parallel-computing-lab",
       "family": "ml-systems",
-      "kind": "learning",
+      "kind": "parallel",
       "status": "active",
       "github": "https://github.com/zesun33/parallel-computing-lab",
       "verification": "available",
-      "description": "Check OpenMP synchronization, parallel loops and reductions",
+      "description": "Check loop dependencies, barriers and parallel reductions against serial results",
       "next_milestone": "Measure scaling with fixed affinity across thread counts",
       "visibility": "public",
       "requirements": "See repository README",
       "guide": {
-        "audience": "Learners moving from serial CPU code to OpenMP parallel regions and loops.",
-        "first_task": "Run make run_all_omp with one, two and four threads.",
-        "outcome": "An integer reduction checked against a serial sum and synchronized partial results.",
-        "scope": "The OpenMP examples check reduction and synchronization results. MPI and scaling experiments remain open.",
-        "start_file": "notes/01_openmp_basics.md",
-        "start_label": "OpenMP basics",
+        "audience": "CPU developers validating shared-memory programs.",
+        "first_task": "Run `make run_all_omp` to check team creation, loop ordering and reduction results.",
+        "outcome": "Three C++ programs isolate thread creation, dependent parallel loops and the order in which partial sums become visible.",
+        "scope": "The reduction matched the serial sum with one, two and four threads. Scaling and MPI measurements remain open.",
+        "start_file": "openmp/03_reduction.cpp",
+        "start_label": "Reduction and barrier checks",
         "related": [
           "cuda-gemm-optimization",
           "rust-systems-track"
@@ -668,55 +672,58 @@
           "run_all_omp"
         ]
       ],
-      "requires_gpu": false
+      "requires_gpu": false,
+      "title": "OpenMP synchronization and reductions"
     },
     {
       "path": "resnet-tensorrt-bench",
       "family": "ml-systems",
-      "kind": "learning",
+      "kind": "proposal",
       "status": "planned",
       "github": "https://github.com/zesun33/resnet-tensorrt-bench",
       "verification": "not_configured",
-      "description": "Plan a future ResNet inference study comparing precision, latency, and accuracy",
+      "description": "Define a ResNet inference comparison across FP32, FP16 and INT8",
       "next_milestone": "Implement model export and a measured TensorRT baseline",
       "visibility": "public",
       "requirements": "See repository README",
       "guide": {
-        "audience": "Readers planning an inference-optimization study with latency and accuracy checks.",
-        "first_task": "Review the planned export, calibration, and comparison stages before choosing the first implementation.",
-        "outcome": "A roadmap for a future FP32/FP16/INT8 benchmark, with an initial baseline milestone.",
-        "scope": "Planning documents only. Model export, engines, datasets, accuracy checks, and benchmark code are not implemented here yet.",
-        "start_file": "README.md#learning-roadmap-planned",
-        "start_label": "Planned implementation stages",
+        "audience": "Inference engineers comparing latency and model accuracy.",
+        "first_task": "Review the export, calibration and baseline requirements.",
+        "outcome": "A benchmark specification defines the precision variants, validation targets and timing measurements.",
+        "scope": "The proposed comparison starts from a common model and preprocessing pipeline. Engine builds and performance measurements are pending.",
+        "start_file": "README.md#benchmark-design",
+        "start_label": "Precision and measurement plan",
         "related": [
           "cuda-gemm-optimization",
           "triton-flash-attention-lite"
         ]
-      }
+      },
+      "title": "TensorRT inference benchmark design"
     },
     {
       "path": "triton-flash-attention-lite",
       "family": "ml-systems",
-      "kind": "learning",
+      "kind": "proposal",
       "status": "planned",
       "github": "https://github.com/zesun33/triton-flash-attention-lite",
       "verification": "not_configured",
-      "description": "Plan a future tiled-attention implementation and correctness/performance study",
+      "description": "Specify a tiled attention kernel with online softmax and a reference comparison",
       "next_milestone": "Implement and check the first attention kernel",
       "visibility": "public",
       "requirements": "See repository README",
       "guide": {
-        "audience": "Learners planning to study tiled attention and online softmax.",
-        "first_task": "Read the roadmap and define a reference attention calculation before implementing a Triton kernel.",
-        "outcome": "A sequence of planned baseline, softmax, tiling, and correctness/performance tasks.",
-        "scope": "Planning documents only; no attention kernel or measured benchmark is present.",
-        "start_file": "README.md#learning-roadmap-planned",
-        "start_label": "Planned attention study",
+        "audience": "GPU kernel developers evaluating attention memory traffic.",
+        "first_task": "Review the reference calculation, tiling scheme and numerical checks.",
+        "outcome": "The design separates the online update from the kernel schedule so each can be compared with a reference.",
+        "scope": "The specification covers correctness and timing criteria. Kernel implementation and measurements are pending.",
+        "start_file": "README.md#benchmark-design",
+        "start_label": "Attention benchmark design",
         "related": [
           "cuda-gemm-optimization",
           "resnet-tensorrt-bench"
         ]
-      }
+      },
+      "title": "Tiled attention benchmark design"
     },
     {
       "path": "lif-spiking-core",
@@ -725,7 +732,7 @@
       "status": "shipped",
       "github": "https://github.com/zesun33/lif-spiking-core",
       "verification": "available",
-      "description": "Verify a buffered spiking processor and a synchronized 2×2 mesh",
+      "description": "Buffer simultaneous spikes and preserve event order under backpressure in a 2×2 mesh",
       "next_milestone": "Compare physical timing and event latency under additional workloads",
       "visibility": "public",
       "verify_steps": [
@@ -736,37 +743,38 @@
       "requires_gpu": false,
       "requirements": "See repository verification script for runtime prerequisites",
       "guide": {
-        "audience": "RTL and neuromorphic-computing developers studying event-driven neuron tiles and routing.",
-        "first_task": "Run the fixed and randomized regressions, then compare one and four masks.",
-        "outcome": "An independent neuron model, packet ledger and a throughput versus latency comparison.",
-        "scope": "The four-mask FIFO passed 544 event-timing cases and the 32-spike mesh drained in 37 clocks. Node mapping uses pre-placement estimates.",
-        "start_file": "VERIFICATION.md",
-        "start_label": "Verification and negative controls",
+        "audience": "RTL designers evaluating event routing in neuromorphic processors.",
+        "first_task": "Run `./scripts/compare_nodes.sh` to compare one and four firing-mask slots under identical traffic.",
+        "outcome": "A packet ledger checks event delivery through stalls and reset. Regression tests cover 544 event-timing cases and 29 cocotb simulations.",
+        "scope": "Four slots reduced burst completion from 314 to 195 clocks for 128 events. Mean latency after firing rose from 8.41 to 33.63 clocks.",
+        "start_file": "results/node-comparison/README.md",
+        "start_label": "Throughput and latency results",
         "related": [
           "hw-verification-suite",
           "mcp-cocotb",
           "rust-systems-track"
         ]
-      }
+      },
+      "title": "Spiking processor and mesh"
     },
     {
       "path": "cim-bit-serial-pe",
       "family": "silicon",
-      "kind": "architecture",
+      "kind": "reference",
       "status": "active",
       "github": "https://github.com/zesun33/cim-bit-serial-pe",
       "verification": "available",
-      "description": "Compare bit-serial and parallel INT4 dot products",
+      "description": "Compare parallel multiplication with four-cycle bit-plane accumulation for eight signed INT4 lanes",
       "next_milestone": "Write and check both RTL datapaths against the reference",
       "visibility": "public",
       "requirements": "Python 3.9+ for reference models. Bench checks also use the hw-ml-tutorials checkout and an Icarus installation or container.",
       "guide": {
-        "audience": "Hardware learners comparing bit-serial arithmetic and locally stored weights.",
-        "first_task": "Predict the two extreme sums before running the models.",
-        "outcome": "Paired 399-transaction references and a negative-control bench.",
-        "scope": "The signed eight-lane models and bench are executable. The learner implements the two datapaths.",
+        "audience": "Accelerator designers evaluating arithmetic precision and weight reuse.",
+        "first_task": "Run `./scripts/verify.sh` to compare independent arithmetic models and check injected errors.",
+        "outcome": "The output range spans −448 to +512. A signed 10-bit accumulator ends at +511, so the design requires 11 bits.",
+        "scope": "Each reference model covers 399 transactions, including all 256 scalar pairs. The shared bench checks the interface. Both RTL datapaths remain open.",
         "start_file": "ARCHITECTURE.md",
-        "start_label": "Arithmetic and interface proposal",
+        "start_label": "Arithmetic and cycle contract",
         "related": [
           "tiny-tpu-systolic-array",
           "neuro-cim-tile"
@@ -778,7 +786,8 @@
           "--bench"
         ]
       ],
-      "requires_gpu": false
+      "requires_gpu": false,
+      "title": "Signed INT4 dot products"
     },
     {
       "path": "neuro-cim-tile",
@@ -807,21 +816,21 @@
     {
       "path": "tiny-tpu-systolic-array",
       "family": "silicon",
-      "kind": "architecture",
+      "kind": "reference",
       "status": "active",
       "github": "https://github.com/zesun33/tiny-tpu-systolic-array",
       "verification": "available",
-      "description": "Trace signed matrix products through a 2×2 systolic array",
+      "description": "Model signed matrix multiplication with nearest-neighbor forwarding and output-stationary accumulation",
       "next_milestone": "Implement the manual 2×2 datapath and verify pipeline skew",
       "visibility": "public",
       "requirements": "Python 3.9+ for reference models. Bench checks also use the hw-ml-tutorials checkout and an Icarus installation or container.",
       "guide": {
-        "audience": "Hardware learners studying matrix-multiplication dataflow and PE timing.",
-        "first_task": "Trace operand skew by hand and run the 2×2 model.",
-        "outcome": "A 144-transaction exercise with independent larger software comparisons.",
-        "scope": "The software model and learner bench cover signed operands and output validity. The hardware implementation is open.",
+        "audience": "Hardware engineers evaluating systolic dataflow and processing-element timing.",
+        "first_task": "Run `python3 -B tests/model.py --trace` to inspect operand movement and partial sums by clock.",
+        "outcome": "The timing model checks skew and drain behavior against direct multiplication and detects four injected faults.",
+        "scope": "The software models agree on 144 products at 2×2 and 23 each at 4×4 and 8×8. The SystemVerilog monitor runs on replayed vectors. RTL implementation remains open.",
         "start_file": "ARCHITECTURE.md",
-        "start_label": "Systolic dataflow proposal",
+        "start_label": "Wavefront timing and interface",
         "related": [
           "cim-bit-serial-pe",
           "cuda-gemm-optimization"
@@ -833,17 +842,18 @@
           "--bench"
         ]
       ],
-      "requires_gpu": false
+      "requires_gpu": false,
+      "title": "Signed INT8 systolic array"
     },
     {
       "path": "hw-ml-tutorials",
       "family": "tutorials",
-      "kind": "tutorial",
+      "kind": "harness",
       "status": "active",
       "github": "https://github.com/zesun33/hw-ml-tutorials",
       "verification": "available",
-      "description": "Learn hardware design through manual and MCP-assisted experiments",
-      "next_milestone": "Implement the manual GCD core and inspect its first waveform",
+      "description": "Test hardware interfaces with executable reference models, SystemVerilog monitors and injected faults",
+      "next_milestone": "Check functional RTL against the existing transaction monitors",
       "visibility": "public",
       "verify_steps": [
         [
@@ -864,14 +874,14 @@
         ]
       ],
       "requires_gpu": false,
-      "requirements": "Python 3.9+ for reference models, Node.js 20+ and npm for MCP, Podman or Docker for simulation, CUDA for GPU exercises",
+      "requirements": "Python 3.9+ for reference models, Node.js 20+ and npm for MCP, Podman or Docker for simulation, CUDA for GPU measurements",
       "guide": {
-        "audience": "Learners and engineers who want concrete examples connecting the portfolio tools.",
-        "first_task": "Predict the subtract sequence for GCD(48,18), then run the GCD model.",
-        "outcome": "GCD, signed dot-product, systolic array and educational RV32I exercises with separate manual and agent runs.",
-        "scope": "The course provides models, self-checking benches, mutation tests and starter interfaces. Learners supply the RTL first.",
-        "start_file": "courses/university-asic/README.md",
-        "start_label": "University ASIC course",
+        "audience": "Verification engineers comparing manual checks with MCP automation.",
+        "first_task": "Run `./scripts/verify.sh --course` with the INT4 and systolic repositories alongside this checkout.",
+        "outcome": "Five monitor configurations cover GCD, parallel and serial INT4 dot products, signed matrix multiplication and RV32I subset instruction retirement.",
+        "scope": "The monitors detected all 35 injected faults on replayed transactions. The event-counter RTL also passed a separate positive test and failed on the injected bug.",
+        "start_file": "VERIFIED.md",
+        "start_label": "Verification results and fault coverage",
         "related": [
           "hw-agent-scaffold",
           "mcp-rtl-review",
@@ -879,31 +889,33 @@
           "kernel-forge",
           "lif-spiking-core"
         ]
-      }
+      },
+      "title": "Hardware verification experiments"
     },
     {
       "path": "rust-systems-track",
       "family": "rust",
-      "kind": "meta",
-      "status": "learning",
+      "kind": "proposal",
+      "status": "planned",
       "github": null,
-      "verification": "learning",
-      "description": "Follow private Rust fundamentals toward planned GEMM and LIF/AER systems projects",
-      "next_milestone": "Finish Book chapters 1–2 and rustlings intro/variables (private)",
-      "visibility": "public metadata; private basics",
+      "verification": "not_configured",
+      "description": "Specify packed integer GEMM and a reference model for spiking RTL",
+      "next_milestone": "Specify packed operand layout and a bit-exact integer reference",
+      "visibility": "public design notes",
       "requirements": "See repository README",
       "guide": {
-        "audience": "The maintainer following the Rust curriculum and readers interested in its future systems projects.",
-        "first_task": "Use the plan and tracker to understand the sequence and phase exit criteria.",
-        "outcome": "Public curriculum metadata for private Rust fundamentals, followed by planned GEMM and LIF/AER projects.",
-        "scope": "Basics remain private. The public systems bridge and golden-model repositories are future phases, not released tools.",
-        "start_file": "PLAN.md",
-        "start_label": "Curriculum and exit criteria",
+        "audience": "Systems engineers working on quantized arithmetic and hardware verification.",
+        "first_task": "Compare the proposed arithmetic and event-stream validation strategies.",
+        "outcome": "The design defines a CPU matrix kernel and a cycle-level reference for neuron state and address-event routing.",
+        "scope": "Both projects are proposals. The acceptance criteria cover arithmetic agreement and event ordering.",
+        "start_file": "README.md#validation-criteria",
+        "start_label": "Validation criteria",
         "related": [
           "parallel-computing-lab",
           "lif-spiking-core"
         ]
-      }
+      },
+      "title": "Rust systems design"
     }
   ],
   "workspace_settings": {

@@ -10,8 +10,8 @@
 
 ## Last session
 
-- **Date:** 2026-10-05
-- **Done:** Clarified the public README orientation and its relationship to the planned GEMM and LIF/AER projects. Read PLAN and TRACKER; kept Phase 0, privacy, phase exit criteria, and the next learning action unchanged. No learning milestones completed.
+- **Date:** 2026-12-22
+- **Done:** Updated the public design summaries and acceptance criteria for the proposed GEMM and LIF/AER projects. Phase, checklist and next action unchanged.
 - **Blockers:** none
 
 ## Next action

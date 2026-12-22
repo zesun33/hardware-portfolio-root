@@ -3,7 +3,7 @@
 import argparse
 import json
 from pathlib import Path
-from catalog import ROOT, FAMILIES, load_catalog, project_url
+from catalog import ROOT, FAMILIES, load_catalog, project_label, project_url
 
 FEATURED = ['agentic-asic', 'lif-spiking-core', 'cuda-gemm-optimization',
             'hw-agent-scaffold', 'kernel-forge', 'hw-agent-tooling']
@@ -15,21 +15,7 @@ def document(data):
         row = dict(project)
         row['url'] = project_url(project)
         row['featured'] = project['path'] in FEATURED
-        if project['path'] == 'hw-ml-tutorials':
-            label = 'Guided examples'
-        elif project['path'] == 'lif-spiking-core':
-            label = 'Verified simulation'
-        elif project['path'] in ('cuda-gemm-optimization', 'cuda-memory-benchmark'):
-            label = 'Measured experiment'
-        elif project['status'] == 'active':
-            label = 'Learning exercise'
-        elif project['status'] == 'planned':
-            label = 'Architecture draft' if project['kind'] == 'architecture' else 'Roadmap'
-        elif project['status'] == 'learning':
-            label = 'Curriculum metadata; basics private'
-        else:
-            label = 'Usable tool'
-        row['status_label'] = label
+        row['status_label'] = project_label(project)
         row['start_url'] = ((project['github'] + '/blob/main/' if project['github'] else
                              data['catalog_repository'] + '/blob/main/' + project['path'] + '/')
                             + project['guide']['start_file'])

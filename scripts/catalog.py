@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FAMILIES = {'hw-agent': 'Hardware agent tooling', 'ml-systems': 'ML systems',
-            'silicon': 'Silicon designs', 'tutorials': 'Practical tutorials', 'rust': 'Rust systems'}
+            'silicon': 'Silicon designs', 'tutorials': 'Verification experiments', 'rust': 'Rust systems'}
 
 
 def load_catalog(root=ROOT):
@@ -20,7 +20,7 @@ def load_catalog(root=ROOT):
         names.add(name)
         if project['family'] not in FAMILIES:
             raise ValueError(f'{name}: unknown family')
-        if project['status'] not in {'shipped', 'active', 'planned', 'learning'}:
+        if project['status'] not in {'shipped', 'active', 'planned'}:
             raise ValueError(f'{name}: unknown status')
         if project['github'] not in (None, f'https://github.com/zesun33/{name}'):
             raise ValueError(f'{name}: unexpected GitHub URL')
@@ -86,18 +86,44 @@ def project_url(project):
     return project['github'] or ('https://github.com/zesun33/personal-projects/tree/main/' + project['path'])
 
 
+def project_label(project):
+    """Describe the engineering artifact consistently on GitHub and the site."""
+    if project['status'] == 'planned':
+        return 'Architecture proposal' if project['kind'] == 'architecture' else 'Design proposal'
+    return {
+        'reference': 'Executable reference model',
+        'harness': 'Verification harness',
+        'design': 'RTL simulation',
+        'benchmark': 'Measured benchmark',
+        'parallel': 'Tested implementation',
+        'orchestrator': 'ASIC workflow',
+        'gpu-runtime': 'Profiling CLI',
+        'verification': 'Verification library',
+        'mcp': 'MCP server',
+        'runtime': 'EDA environment',
+        'skills': 'Review guidelines',
+        'scaffold': 'Project generator',
+        'ci': 'CI automation',
+        'catalog': 'Tool directory',
+    }[project['kind']]
+
+
 def orientation(project, data, repository_readme=False):
     guide = project['guide']
     by_name = {p['path']: p for p in data['projects']}
     base = (project['github'] + '/blob/main/' if project['github'] else
             'https://github.com/zesun33/personal-projects/blob/main/' + project['path'] + '/')
     start = guide['start_file'] if repository_readme else base + guide['start_file']
-    lines = [project['description'] + '.', '',
-             '**Who it is for:** ' + guide['audience'], '',
-             '**First task:** ' + guide['first_task'], '',
-             '**What to expect:** ' + guide['outcome'], '',
-             '**Current scope:** ' + guide['scope'], '',
-             f"**Start here:** [{guide['start_label']}]({start})."]
+    if project.get('title'):
+        lines = [project['description'] + '.', '', guide['outcome'], '', guide['scope'], '',
+                 f"[{guide['start_label']}]({start})", '', guide['first_task']]
+    else:
+        lines = [project['description'] + '.', '',
+                 '**Who it is for:** ' + guide['audience'], '',
+                 '**First task:** ' + guide['first_task'], '',
+                 '**What to expect:** ' + guide['outcome'], '',
+                 '**Current scope:** ' + guide['scope'], '',
+                 f"**Start here:** [{guide['start_label']}]({start})."]
     if guide['related']:
         links = [f'[{name}]({project_url(by_name[name])})' for name in guide['related']]
         lines += ['', '**Related projects:** ' + ', '.join(links) + '.']
@@ -105,7 +131,8 @@ def orientation(project, data, repository_readme=False):
 
 
 def readme_orientation(project, data):
-    return '\n'.join([GUIDE_START, '', '## Purpose and first steps', '',
+    heading = project.get('title', 'Purpose and first steps')
+    return '\n'.join([GUIDE_START, '', '## ' + heading, '',
                       orientation(project, data, repository_readme=True), '',
                       '[Choose another project](https://github.com/zesun33/personal-projects/blob/main/GETTING_STARTED.md).',
                       GUIDE_END])
@@ -113,7 +140,7 @@ def readme_orientation(project, data):
 
 def project_guide(data):
     lines = ['# Project guide', '',
-             'Choose a starting route in [GETTING_STARTED.md](GETTING_STARTED.md). This reference explains the audience, first task, result, and current scope of every catalog project.', '',
+             'Each entry describes a project, its engineering results or proposed design, and how to inspect it. See [GETTING_STARTED.md](GETTING_STARTED.md) for setup.', '',
              'Generated from `projects.json`; project README introductions use the same metadata.', '',
              '## Index', '']
     lines += [f"- [{p['path']}](#{p['path']})" for p in data['projects']]
@@ -125,17 +152,17 @@ def project_guide(data):
 def status_document(data):
     lines = ['# Portfolio status', '',
              'Generated from `projects.json` by `python3 scripts/generate_catalog.py`.', '',
-             'Maturity reflects the repository roadmap. It is not a fresh test result, silicon fabrication claim, or physical signoff verdict.', '',
-             '| Family | Shipped | Active | Planned | Learning |', '|---|---:|---:|---:|---:|']
+             'The table distinguishes available tools and results from projects in development and proposals. See [recorded results](IMPLEMENTATION.md) for the measurements and test conditions.', '',
+             '| Family | Shipped | Active | Planned |', '|---|---:|---:|---:|']
     for family, label in FAMILIES.items():
         group = [p for p in data['projects'] if p['family'] == family]
-        counts = [sum(p['status'] == s for p in group) for s in ['shipped', 'active', 'planned', 'learning']]
+        counts = [sum(p['status'] == s for p in group) for s in ['shipped', 'active', 'planned']]
         lines.append('| ' + label + ' | ' + ' | '.join(map(str, counts)) + ' |')
-    lines += ['', '| Project | Status | Verification entry point | Next milestone |', '|---|---|---|---|']
+    lines += ['', '| Project | Artifact | Verification entry point | Next milestone |', '|---|---|---|---|']
     for p in data['projects']:
         command = ' → '.join('`' + ' '.join(step) + '`' for step in p.get('verify_steps', []))
         link = p['github'] or p['path'] + '/README.md'
-        lines.append(f"| [{p['path']}]({link}) | {p['status']} | {command or p['verification'].replace('_', ' ')} | {p['next_milestone']} |")
+        lines.append(f"| [{p['path']}]({link}) | {project_label(p)} | {command or p['verification'].replace('_', ' ')} | {p['next_milestone']} |")
     return '\n'.join(lines) + '\n'
 
 
@@ -149,18 +176,18 @@ def ignore_block(data):
 def readme_block(data):
     lines = ['<!-- BEGIN GENERATED PROJECT CATALOG -->']
     for family, label in FAMILIES.items():
-        lines += ['', '## ' + label, '', '| Project | Purpose | Maturity | Distribution |', '|---|---|---|---|']
+        lines += ['', '## ' + label, '', '| Project | Engineering focus | Artifact | Distribution |', '|---|---|---|---|']
         for p in data['projects']:
             if p['family'] != family:
                 continue
             link = p['github'] or p['path'] + '/README.md'
-            distribution = 'GitHub source' if p['github'] else 'Catalog metadata; basics private'
+            distribution = 'GitHub source' if p['github'] else 'Design notes'
             if p.get('npm_published'):
                 distribution = f"[npm](https://www.npmjs.com/package/{p['npm_package']})"
             elif p.get('npm_package'):
                 distribution = 'Source files (no npm package)'
-            lines.append(f"| [{p['path']}]({link}) | {p['description']} | {p['status']} | {distribution} |")
-    lines += ['', 'Rust path: private Phase 0 basics → future public `rust-quant-gemm` → future public `lif-rust-golden` co-checked against `lif-spiking-core`. See [PLAN](rust-systems-track/PLAN.md) and [TRACKER](rust-systems-track/TRACKER.md). Private drill solutions are never cataloged as public projects.', '', '<!-- END GENERATED PROJECT CATALOG -->']
+            lines.append(f"| [{p['path']}]({link}) | {p['description']} | {project_label(p)} | {distribution} |")
+    lines += ['', '<!-- END GENERATED PROJECT CATALOG -->']
     return '\n'.join(lines)
 
 

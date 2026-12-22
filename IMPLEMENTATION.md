@@ -77,27 +77,27 @@ python3 -B scripts/verify_portfolio.py --include-gpu --project cuda-gemm-optimiz
 
 The copy benchmark checked 32 configurations and retained 480 samples. Stride eight reduced logical bandwidth from 591.48 to 138.55 GB/s for 4,194,307 values and 256-thread blocks. Nsight Systems gives GEMM timing. Nsight Compute hardware counters were restricted. The traces do not establish cache behavior or achieved occupancy.
 
-## Personal learning track
+## Transaction-level verification
 
-Run the [GCD lesson](https://github.com/zesun33/hw-ml-tutorials/blob/71e66e0488a78423997178cda9070c1669c48acd/courses/university-asic/02-run-the-bench.md) first. Predict the sequence for 48 and 18. Compare it with the model and sketch the request, busy and stalled-response behavior before writing RTL.
+Five SystemVerilog monitor configurations detected **35 injected faults**. Reference vectors exercise arithmetic, backpressure, reset and retirement behavior independently of the pending RTL. The same interfaces support future comparisons between implementations.
 
 ```sh
 ./hw-ml-tutorials/scripts/lab.sh gcd --models
 ./hw-ml-tutorials/scripts/verify.sh --course
 ```
 
-| Exercise | Verified infrastructure | First implementation still belongs to the learner |
+| Design | Verified model and monitor coverage | Remaining RTL work |
 |---|---|---|
 | GCD | 362 cases, including all 225 positive four-bit pairs and 4,094 subtractions | [Datapath, controller and handshakes](https://github.com/zesun33/hw-ml-tutorials/blob/71e66e0488a78423997178cda9070c1669c48acd/courses/university-asic/gcd/gcd_core.sv) |
 | Signed INT4 | 399 transactions for each variant, all 256 scalar pairs, −448 and +512 | [Parallel and serial versions](https://github.com/zesun33/cim-bit-serial-pe/blob/99653ca2d4bb438a78a28da28ee5fb1e44a78eb4/ARCHITECTURE.md) |
 | Signed INT8 | 144 2×2 products plus 4×4 and 8×8 model checks | [Skew and output-stationary accumulation](https://github.com/zesun33/tiny-tpu-systolic-array/blob/dc3cd8a2db2b14cd47aceb9323f2f05207569ef5/ARCHITECTURE.md) |
-| Educational RV32I subset | 22 retired instructions from a 14-word program | [Core, then accelerator integration](https://github.com/zesun33/hw-ml-tutorials/blob/71e66e0488a78423997178cda9070c1669c48acd/courses/university-asic/04-rv32.md) |
+| RV32I subset | 22 retired instructions from a 14-word program | [Core, then accelerator integration](https://github.com/zesun33/hw-ml-tutorials/blob/71e66e0488a78423997178cda9070c1669c48acd/courses/university-asic/04-rv32.md) |
 
-The [course verification record](https://github.com/zesun33/hw-ml-tutorials/blob/71e66e0488a78423997178cda9070c1669c48acd/VERIFIED.md) distinguishes replay, deliberately broken controls and unfinished student RTL. After each manual attempt, repeat it independently with MCP and compare correctness, latency, area and timing using the same inputs. Formal proofs and physical results for these student designs remain open.
+The [verification record](https://github.com/zesun33/hw-ml-tutorials/blob/71e66e0488a78423997178cda9070c1669c48acd/VERIFIED.md) covers replay and negative controls. RTL simulation, formal proofs and physical comparisons for these interfaces remain open.
 
 ## Remaining work
 
 1. Resolve the register-file reset removal path and read-mux delay, retaining the 10 ns goal. Recheck timing before repeating detailed routing.
 2. Extend the mesh study to traffic-dependent numerical accuracy, then measure post-route timing. Compare the blocking baseline under the same traffic.
 3. After the digital PE is verified, study SRAM latency and the proposed Neuro-CIM tile. Compare arithmetic variants at the same precision and bandwidth. A settling-time SPICE study would require its own modeling assumptions.
-4. Keep Triton attention and TensorRT as separate later projects. Rust remains private. The four unconfigured projects are visible through `python3 scripts/verify_portfolio.py --list`.
+4. The attention, inference and Rust proposals define independent validation targets. The four unconfigured projects are visible through `python3 scripts/verify_portfolio.py --list`.

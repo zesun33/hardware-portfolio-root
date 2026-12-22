@@ -10,8 +10,8 @@ flowchart TD
     images --> actions[gh-actions-for-hw]
     vip[hw-verification-suite] --> lif[lif-spiking-core]
     cuda[CUDA GEMM and memory labs] --> forge[kernel-forge]
-    cuda -. planned learning bridge .-> quant[rust-quant-gemm]
+    cuda -. proposed CPU comparison .-> quant[rust-quant-gemm]
     lif -. planned co-verification .-> golden[lif-rust-golden]
 ```
 
-Arrows show tool, runtime, or learning relationships, not npm dependency declarations. `agentic-asic` orchestrates the ASIC subset of servers; FPGA and SPICE servers are also distributed by the scaffold. The Rust public repositories are future phases. Private Rust fundamentals remain outside the public showcase.
+Arrows show tool and runtime relationships or planned comparisons. `agentic-asic` orchestrates the ASIC subset of servers; FPGA and SPICE servers are also distributed by the scaffold. The two Rust designs are proposals.

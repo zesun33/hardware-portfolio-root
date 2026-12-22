@@ -1,29 +1,21 @@
-# personal-projects
+# Hardware design, verification and GPU performance
 
-A collection of hardware-engineering tools, ML performance studies, RTL designs, and architecture notes by **zesun33**.
+I build tools that connect hardware design decisions to reproducible tests. My work spans RTL automation, neuromorphic processors and CUDA kernels.
 
-The projects connect two goals: understand how computation and data movement affect performance, and make hardware development easier to review, test, and reproduce. Some repositories provide usable tools; others are learning exercises or plans for future implementations.
+## Selected results
 
-[Implementation results and reproduction commands](IMPLEMENTATION.md) cover the agent repair study, the spiking network and the GPU measurements. Build from the linked source repositories to reproduce the results. Published npm packages follow a separate release cycle.
-
-For a new development setup, use **Python 3.12 and Node.js 22**. The [runtime table](GETTING_STARTED.md#choose-a-development-environment) lists the minimum versions and tools needed for each task.
-
-## Find your starting point
-
-| I want to… | Start with | First useful result |
+| Project | Engineering result | Evidence |
 |---|---|---|
-| Try the hardware-agent tools | [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold) | A starter counter design, testbench, and MCP client configuration |
-| Understand how the tools fit together | [hw-agent-tooling](https://github.com/zesun33/hw-agent-tooling) | A small RTL review → simulation → synthesis walkthrough |
-| Compare GPU matrix-multiplication performance | [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization) | Correctness checks and a documented naive/tiled/cuBLAS comparison |
-| Generate and profile a CUDA kernel | [kernel-forge](https://github.com/zesun33/kernel-forge) | Device information, a kernel template, and timing/model reports |
-| Study event-driven neuromorphic RTL | [lif-spiking-core](https://github.com/zesun33/lif-spiking-core) | Neuron/tile/router source, testbenches, and verification notes |
-| Learn or discuss the unfinished projects | [PROJECT_GUIDE.md](PROJECT_GUIDE.md) | Clear exercise, architecture-draft, and roadmap boundaries |
+| [Agentic ASIC](https://github.com/zesun33/agentic-asic) | An independent scoreboard caught a stalled-buffer bug on cycle 3. The repair passed 2,062 cycles and met the 2 ns target in three global-route estimates. | [Repair and physical comparison](https://github.com/zesun33/agentic-asic/blob/main/benchmark/README.md#carry-a-repair-through-implementation) |
+| [Spiking processor](https://github.com/zesun33/lif-spiking-core) | A four-slot queue delivered 128 events in 195 clocks, down from 314. Mean latency rose from 8.41 to 33.63 clocks. | [Traffic and queue-depth study](https://github.com/zesun33/lif-spiking-core/blob/main/results/node-comparison/README.md) |
+| [CUDA GEMM](https://github.com/zesun33/cuda-gemm-optimization) | Register tiling reached 8.10 TFLOP/s at 1024³ on an RTX A5000. The naive kernel reached 1.70 and cuBLAS reached 14.07. | [Five-kernel comparison](https://github.com/zesun33/cuda-gemm-optimization/blob/main/results/2026-12-22-rtx-a5000/README.md) |
+| [Hardware verification](https://github.com/zesun33/hw-ml-tutorials) | Five SystemVerilog monitor configurations detected 35 injected faults across arithmetic, matrix and instruction-retirement interfaces. | [Executed checks](https://github.com/zesun33/hw-ml-tutorials/blob/main/VERIFIED.md) |
 
-For consecutive hands-on lessons, use the separate [hw-ml-tutorials](https://github.com/zesun33/hw-ml-tutorials) repository.
+[Implementation results](IMPLEMENTATION.md) include the test conditions, counterexamples and reproduction commands. The [project guide](PROJECT_GUIDE.md) covers the rest of the portfolio.
 
-It also has a [university course/resource directory](https://github.com/zesun33/hw-ml-tutorials/blob/main/resources/README.md), a guided ASIC learning plan, and a [Windows setup guide](https://github.com/zesun33/hw-ml-tutorials/blob/main/WINDOWS.md) for progressing one small step at a time.
+## Reproduce the work
 
-Read [GETTING_STARTED.md](GETTING_STARTED.md) for prerequisites, a first working example, and a glossary. The [project guide](PROJECT_GUIDE.md) explains who each repository is for, what to try first, and what currently exists.
+Use **Python 3.12 and Node.js 22** for a new setup. See [runtime requirements](GETTING_STARTED.md#choose-a-development-environment), the [Windows guide](https://github.com/zesun33/hw-ml-tutorials/blob/main/WINDOWS.md) and the [hardware workflows](https://github.com/zesun33/hw-ml-tutorials#reproduce-the-experiments). Build from source to reproduce these results. npm packages follow a separate release cycle.
 
 - Website: [zesun33.github.io](https://zesun33.github.io)
 - Landing page for the agent-tooling family: [zesun33/hw-agent-tooling](https://github.com/zesun33/hw-agent-tooling)
@@ -63,7 +55,7 @@ python3 scripts/sync_projects.py --clone-missing --pull --dry-run
 python3 scripts/sync_projects.py --clone-missing --pull
 ```
 
-The sync helper leaves dirty or divergent repositories untouched. Private Rust basics, local notes, caches, container images, and installed packages are not transferred by the catalog pull.
+The sync helper leaves dirty or divergent repositories untouched. Local notes, caches, container images and installed packages are not transferred by the catalog pull.
 
 | Workspace | Focus |
 |---|---|
@@ -71,7 +63,7 @@ The sync helper leaves dirty or divergent repositories untouched. Private Rust b
 | [`hardware-agent.code-workspace`](hardware-agent.code-workspace) | MCP servers, skills, EDA runtimes, scaffold, CI, and orchestrator |
 | [`silicon-designs.code-workspace`](silicon-designs.code-workspace) | Neuromorphic/CIM/systolic designs and supporting tools |
 | [`ml-systems.code-workspace`](ml-systems.code-workspace) | CUDA, memory systems, OpenMP, TensorRT, Triton, and kernel-forge |
-| [`rust-track.code-workspace`](rust-track.code-workspace) | Rust curriculum metadata and private learning path |
+| [`rust-track.code-workspace`](rust-track.code-workspace) | Design notes for integer GEMM and spiking RTL co-verification |
 
 The runner reads verification commands from the catalog and reports uncovered projects separately:
 
@@ -87,59 +79,57 @@ Full EDA/GPU tests have runtime prerequisites. The RTL-review backend fix and pu
 
 ## Hardware agent tooling
 
-| Project | Purpose | Maturity | Distribution |
+| Project | Engineering focus | Artifact | Distribution |
 |---|---|---|---|
-| [hw-agent-tooling](https://github.com/zesun33/hw-agent-tooling) | Find and choose the hardware-agent tools in this portfolio | shipped | GitHub source |
-| [eda-docker-images](https://github.com/zesun33/eda-docker-images) | Run open-source hardware tools in shared Docker or Podman images | shipped | GitHub source |
-| [eda-devcontainer](https://github.com/zesun33/eda-devcontainer) | Develop hardware projects in editor containers backed by EDA images | shipped | GitHub source |
-| [mcp-verilog](https://github.com/zesun33/mcp-verilog) | Lint, compile, and simulate Verilog/SystemVerilog through an MCP server | shipped | [npm](https://www.npmjs.com/package/@zesun33/mcp-verilog) |
-| [hw-agent-skills](https://github.com/zesun33/hw-agent-skills) | Apply hardware-review and verification rubrics through coding-agent instruction files | shipped | Source files (no npm package) |
-| [hw-verification-suite](https://github.com/zesun33/hw-verification-suite) | Reuse Python testbench components for LIF neuron tiles and AER routing | shipped | GitHub source |
-| [mcp-cocotb](https://github.com/zesun33/mcp-cocotb) | Run Python hardware testbenches and inspect their results through an MCP server | shipped | [npm](https://www.npmjs.com/package/@zesun33/mcp-cocotb) |
-| [mcp-yosys](https://github.com/zesun33/mcp-yosys) | Inspect synthesis, hierarchy, and unintended latches before physical design through an MCP server | shipped | [npm](https://www.npmjs.com/package/@zesun33/mcp-yosys) |
-| [mcp-rtl-review](https://github.com/zesun33/mcp-rtl-review) | Review RTL assignment, width, and reset rules before simulation through an MCP server | shipped | [npm](https://www.npmjs.com/package/@zesun33/mcp-rtl-review) |
-| [mcp-openroad](https://github.com/zesun33/mcp-openroad) | Run physical-design stages and inspect timing for a netlist through an MCP server | shipped | [npm](https://www.npmjs.com/package/@zesun33/mcp-openroad) |
-| [mcp-gds](https://github.com/zesun33/mcp-gds) | Inspect layouts, stream out GDS, and run geometry or netlist checks through an MCP server | shipped | [npm](https://www.npmjs.com/package/@zesun33/mcp-gds) |
-| [mcp-formal](https://github.com/zesun33/mcp-formal) | Check assertions and run bounded or inductive RTL proofs through an MCP server | shipped | [npm](https://www.npmjs.com/package/@zesun33/mcp-formal) |
-| [mcp-fpga](https://github.com/zesun33/mcp-fpga) | Synthesize and route FPGA designs and prepare bitstreams through an MCP server | shipped | [npm](https://www.npmjs.com/package/@zesun33/mcp-fpga) |
-| [mcp-spice](https://github.com/zesun33/mcp-spice) | Run ngspice circuit netlists and retrieve measurement results through an MCP server | shipped | [npm](https://www.npmjs.com/package/@zesun33/mcp-spice) |
-| [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold) | Create a starter RTL project and configuration for nine hardware MCP servers | shipped | [npm](https://www.npmjs.com/package/@zesun33/create-hw-agent) |
-| [gh-actions-for-hw](https://github.com/zesun33/gh-actions-for-hw) | Run hardware checks through reusable GitHub Actions | shipped | GitHub source |
-| [kernel-forge](https://github.com/zesun33/kernel-forge) | Generate CUDA kernel templates and inspect correctness, timing, and modeled Roofline limits | shipped | GitHub source |
-| [agentic-asic](https://github.com/zesun33/agentic-asic) | Audit RTL-to-layout checks and evaluate bounded agent repairs | shipped | GitHub source |
+| [hw-agent-tooling](https://github.com/zesun33/hw-agent-tooling) | Find and choose the hardware-agent tools in this portfolio | Tool directory | GitHub source |
+| [eda-docker-images](https://github.com/zesun33/eda-docker-images) | Run open-source hardware tools in shared Docker or Podman images | EDA environment | GitHub source |
+| [eda-devcontainer](https://github.com/zesun33/eda-devcontainer) | Develop hardware projects in editor containers backed by EDA images | EDA environment | GitHub source |
+| [mcp-verilog](https://github.com/zesun33/mcp-verilog) | Lint, compile, and simulate Verilog/SystemVerilog through an MCP server | MCP server | [npm](https://www.npmjs.com/package/@zesun33/mcp-verilog) |
+| [hw-agent-skills](https://github.com/zesun33/hw-agent-skills) | Apply hardware-review and verification rubrics through coding-agent instruction files | Review guidelines | Source files (no npm package) |
+| [hw-verification-suite](https://github.com/zesun33/hw-verification-suite) | Reuse Python testbench components for LIF neuron tiles and AER routing | Verification library | GitHub source |
+| [mcp-cocotb](https://github.com/zesun33/mcp-cocotb) | Run Python hardware testbenches and inspect their results through an MCP server | MCP server | [npm](https://www.npmjs.com/package/@zesun33/mcp-cocotb) |
+| [mcp-yosys](https://github.com/zesun33/mcp-yosys) | Inspect synthesis, hierarchy, and unintended latches before physical design through an MCP server | MCP server | [npm](https://www.npmjs.com/package/@zesun33/mcp-yosys) |
+| [mcp-rtl-review](https://github.com/zesun33/mcp-rtl-review) | Review RTL assignment, width, and reset rules before simulation through an MCP server | MCP server | [npm](https://www.npmjs.com/package/@zesun33/mcp-rtl-review) |
+| [mcp-openroad](https://github.com/zesun33/mcp-openroad) | Run physical-design stages and inspect timing for a netlist through an MCP server | MCP server | [npm](https://www.npmjs.com/package/@zesun33/mcp-openroad) |
+| [mcp-gds](https://github.com/zesun33/mcp-gds) | Inspect layouts, stream out GDS, and run geometry or netlist checks through an MCP server | MCP server | [npm](https://www.npmjs.com/package/@zesun33/mcp-gds) |
+| [mcp-formal](https://github.com/zesun33/mcp-formal) | Check assertions and run bounded or inductive RTL proofs through an MCP server | MCP server | [npm](https://www.npmjs.com/package/@zesun33/mcp-formal) |
+| [mcp-fpga](https://github.com/zesun33/mcp-fpga) | Synthesize and route FPGA designs and prepare bitstreams through an MCP server | MCP server | [npm](https://www.npmjs.com/package/@zesun33/mcp-fpga) |
+| [mcp-spice](https://github.com/zesun33/mcp-spice) | Run ngspice circuit netlists and retrieve measurement results through an MCP server | MCP server | [npm](https://www.npmjs.com/package/@zesun33/mcp-spice) |
+| [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold) | Create a starter RTL project and configuration for nine hardware MCP servers | Project generator | [npm](https://www.npmjs.com/package/@zesun33/create-hw-agent) |
+| [gh-actions-for-hw](https://github.com/zesun33/gh-actions-for-hw) | Run hardware checks through reusable GitHub Actions | CI automation | GitHub source |
+| [kernel-forge](https://github.com/zesun33/kernel-forge) | Generate CUDA kernel templates and inspect correctness, timing, and modeled Roofline limits | Profiling CLI | GitHub source |
+| [agentic-asic](https://github.com/zesun33/agentic-asic) | Trace RTL repairs from failing tests to synthesis, timing and layout checks | ASIC workflow | GitHub source |
 
 ## ML systems
 
-| Project | Purpose | Maturity | Distribution |
+| Project | Engineering focus | Artifact | Distribution |
 |---|---|---|---|
-| [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization) | Compare checked FP32 GEMM kernels with strict FP32 cuBLAS | active | GitHub source |
-| [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark) | Measure checked CUDA copy bandwidth versus stride | active | GitHub source |
-| [parallel-computing-lab](https://github.com/zesun33/parallel-computing-lab) | Check OpenMP synchronization, parallel loops and reductions | active | GitHub source |
-| [resnet-tensorrt-bench](https://github.com/zesun33/resnet-tensorrt-bench) | Plan a future ResNet inference study comparing precision, latency, and accuracy | planned | GitHub source |
-| [triton-flash-attention-lite](https://github.com/zesun33/triton-flash-attention-lite) | Plan a future tiled-attention implementation and correctness/performance study | planned | GitHub source |
+| [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization) | Benchmark five FP32 matrix multiplication implementations on an RTX A5000 | Measured benchmark | GitHub source |
+| [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark) | Measure how source stride affects GPU copy bandwidth with contiguous writes | Measured benchmark | GitHub source |
+| [parallel-computing-lab](https://github.com/zesun33/parallel-computing-lab) | Check loop dependencies, barriers and parallel reductions against serial results | Tested implementation | GitHub source |
+| [resnet-tensorrt-bench](https://github.com/zesun33/resnet-tensorrt-bench) | Define a ResNet inference comparison across FP32, FP16 and INT8 | Design proposal | GitHub source |
+| [triton-flash-attention-lite](https://github.com/zesun33/triton-flash-attention-lite) | Specify a tiled attention kernel with online softmax and a reference comparison | Design proposal | GitHub source |
 
 ## Silicon designs
 
-| Project | Purpose | Maturity | Distribution |
+| Project | Engineering focus | Artifact | Distribution |
 |---|---|---|---|
-| [lif-spiking-core](https://github.com/zesun33/lif-spiking-core) | Verify a buffered spiking processor and a synchronized 2×2 mesh | shipped | GitHub source |
-| [cim-bit-serial-pe](https://github.com/zesun33/cim-bit-serial-pe) | Compare bit-serial and parallel INT4 dot products | active | GitHub source |
-| [neuro-cim-tile](https://github.com/zesun33/neuro-cim-tile) | Specify a proposed compute-in-memory tile and its digital/device-model boundaries | planned | GitHub source |
-| [tiny-tpu-systolic-array](https://github.com/zesun33/tiny-tpu-systolic-array) | Trace signed matrix products through a 2×2 systolic array | active | GitHub source |
+| [lif-spiking-core](https://github.com/zesun33/lif-spiking-core) | Buffer simultaneous spikes and preserve event order under backpressure in a 2×2 mesh | RTL simulation | GitHub source |
+| [cim-bit-serial-pe](https://github.com/zesun33/cim-bit-serial-pe) | Compare parallel multiplication with four-cycle bit-plane accumulation for eight signed INT4 lanes | Executable reference model | GitHub source |
+| [neuro-cim-tile](https://github.com/zesun33/neuro-cim-tile) | Specify a proposed compute-in-memory tile and its digital/device-model boundaries | Architecture proposal | GitHub source |
+| [tiny-tpu-systolic-array](https://github.com/zesun33/tiny-tpu-systolic-array) | Model signed matrix multiplication with nearest-neighbor forwarding and output-stationary accumulation | Executable reference model | GitHub source |
 
-## Practical tutorials
+## Verification experiments
 
-| Project | Purpose | Maturity | Distribution |
+| Project | Engineering focus | Artifact | Distribution |
 |---|---|---|---|
-| [hw-ml-tutorials](https://github.com/zesun33/hw-ml-tutorials) | Learn hardware design through manual and MCP-assisted experiments | active | GitHub source |
+| [hw-ml-tutorials](https://github.com/zesun33/hw-ml-tutorials) | Test hardware interfaces with executable reference models, SystemVerilog monitors and injected faults | Verification harness | GitHub source |
 
 ## Rust systems
 
-| Project | Purpose | Maturity | Distribution |
+| Project | Engineering focus | Artifact | Distribution |
 |---|---|---|---|
-| [rust-systems-track](rust-systems-track/README.md) | Follow private Rust fundamentals toward planned GEMM and LIF/AER systems projects | learning | Catalog metadata; basics private |
-
-Rust path: private Phase 0 basics → future public `rust-quant-gemm` → future public `lif-rust-golden` co-checked against `lif-spiking-core`. See [PLAN](rust-systems-track/PLAN.md) and [TRACKER](rust-systems-track/TRACKER.md). Private drill solutions are never cataloged as public projects.
+| [rust-systems-track](rust-systems-track/README.md) | Specify packed integer GEMM and a reference model for spiking RTL | Design proposal | Design notes |
 
 <!-- END GENERATED PROJECT CATALOG -->
 

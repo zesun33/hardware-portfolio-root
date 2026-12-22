@@ -1,10 +1,6 @@
-# Start with a goal
+# Reproduce a project result
 
-This portfolio connects algorithm performance, hardware design, and tools for testing both. You can use one repository independently or follow a route across related projects. Start with one small result, then choose the next stage from its README.
-
-Follow the separate [hardware and ML tutorial project](https://github.com/zesun33/hw-ml-tutorials) for eight consecutive lessons, runnable examples, deliberate failures, and troubleshooting.
-
-For learning on your Windows computer, start with its [small-step Windows guide](https://github.com/zesun33/hw-ml-tutorials/blob/main/WINDOWS.md). The [resource library](https://github.com/zesun33/hw-ml-tutorials/blob/main/resources/README.md) maps all catalog projects to courses and references, including public CMU/Stanford GitHub starters and MIT OCW. The guided [GCD → dot product → processor path](https://github.com/zesun33/hw-ml-tutorials/blob/main/courses/university-asic/README.md) includes runnable reference models, self-checking benches and starter RTL. Try the manual implementation before comparing an agent's design.
+Inspect the [measured results and verification reports](IMPLEMENTATION.md) or run the [hardware verification experiments](https://github.com/zesun33/hw-ml-tutorials). The [Windows setup guide](https://github.com/zesun33/hw-ml-tutorials/blob/main/WINDOWS.md) covers WSL. The [reference library](https://github.com/zesun33/hw-ml-tutorials/blob/main/resources/README.md) collects background material and tool documentation.
 
 ## Choose a development environment
 
@@ -15,7 +11,7 @@ Start with **Python 3.12 and Node.js 22** for the full hardware workflow. The ve
 | Catalog, reference models and offline ASIC audits | Python 3.9+ | Git for checkout and synchronization |
 | Kernel Forge measurement replay | Python 3.9+ | A GPU and CUDA are needed only for new hardware measurements |
 | Hardware verification package | Python 3.11+ | The coverage dependency requires 3.11. The container provides Python 3.12. |
-| Nine MCP servers and the MCP tutorial | Node.js 20+ with npm | For live runs, use the EDA images or the documented local tools |
+| MCP servers and client | Node.js 20+ with npm | For live runs, use the EDA images or the documented local tools |
 | Agentic ASIC live workflow | Python 3.9+ and Node.js 20+ | Podman and built sibling MCP servers. SKY130 runs also need a PDK. |
 
 Check only the tools needed for your first task. For example, you can run the GCD model with Python alone. With uv and nvm installed, these commands select the recommended versions from the portfolio directory.
@@ -36,9 +32,9 @@ To build a server, run `npm ci --engine-strict` and `npm run build` in its check
 | Run a small hardware simulation with the agent tools | [hw-agent-scaffold](https://github.com/zesun33/hw-agent-scaffold) | Node/npm and Podman for the generated simulation Makefile | Review the RTL with [mcp-rtl-review](https://github.com/zesun33/mcp-rtl-review) and synthesize with [mcp-yosys](https://github.com/zesun33/mcp-yosys) |
 | Use one EDA capability from an agent/client | [Individual MCP servers](PROJECT_GUIDE.md#mcp-verilog) | An MCP client, Node/npm, and that server's runtime prerequisites | Add only the servers needed for your design |
 | Measure GPU GEMM performance | [cuda-gemm-optimization](https://github.com/zesun33/cuda-gemm-optimization) | A CUDA GPU, compiler, and cuBLAS | Inspect [kernel-forge](https://github.com/zesun33/kernel-forge) for generation and modeled Roofline analysis |
-| Learn memory and CPU parallelism | [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark), [parallel-computing-lab](https://github.com/zesun33/parallel-computing-lab) | CUDA for the memory exercise; GCC/OpenMP for the CPU exercises | Compare four read strides and check the OpenMP reduction against its serial result |
+| Measure copy bandwidth and verify CPU reductions | [cuda-memory-benchmark](https://github.com/zesun33/cuda-memory-benchmark), [parallel-computing-lab](https://github.com/zesun33/parallel-computing-lab) | CUDA for fresh measurements; GCC/OpenMP for the CPU exercises | Compare four read strides and check the OpenMP reduction against its serial result |
 | Study a hardware implementation | [lif-spiking-core](https://github.com/zesun33/lif-spiking-core) | RTL-reading basics; simulator and Python dependencies for tests | Explore [hw-verification-suite](https://github.com/zesun33/hw-verification-suite) and the reference models |
-| Discuss or implement a proposed architecture | [INT4 and systolic labs](PROJECT_GUIDE.md#cim-bit-serial-pe) | The architecture document and a software reference for the intended arithmetic | Define correctness criteria, then implement the first small RTL block |
+| Compare hardware reference models | [INT4 and systolic models](PROJECT_GUIDE.md#cim-bit-serial-pe) | Python 3.9+ for the arithmetic and timing models | Inspect how the monitors reject injected faults |
 | Plan future attention or inference work | [Triton attention](https://github.com/zesun33/triton-flash-attention-lite), [TensorRT inference](https://github.com/zesun33/resnet-tensorrt-bench) | No runtime needed to read the current plans | Implement and check a baseline before making performance claims |
 
 The complete [project guide](PROJECT_GUIDE.md) includes every repository's audience, first task, expected result, and current scope.
@@ -80,13 +76,11 @@ Keep file paths, top-module names, testbench names, and clock constraints explic
 |---|---|---|
 | Usable tool | Code, installation instructions, fixtures, and checks | Try the small documented case and inspect its result |
 | Measured experiment | Code plus recorded samples and methodology | Check correctness, hardware, shape, and measurement conditions |
-| Learning exercise | A reference, starter interface or checked example | State what the model checks and what hardware is still missing |
-| Architecture draft | A proposed arithmetic/dataflow/interface specification | Review the assumptions; implementation and verification are next milestones |
-| Roadmap | An intended study with no current implementation | Discuss scope and establish a baseline before investing in a runtime setup |
+| Executable reference model | A software implementation of arithmetic or timing | Check edge cases, then inspect how the monitor responds to injected errors |
+| RTL simulation | A hardware design and a repeatable simulation workload | Inspect transaction accounting, reset behavior and workload assumptions |
+| Design proposal | A specification and validation criteria | Identify the baseline, intended implementation and measurements still needed |
 
-GEMM and memory benchmarks include measured GPU samples. OpenMP includes checked exercises. The INT4 and systolic labs provide executable reference models and leave the first RTL attempt to the learner. Neuro-CIM, TensorRT and Triton remain proposals. The LIF processor has checked event delivery and pre-placement estimates. See [implementation results](IMPLEMENTATION.md) for scope and commands.
-
-For your own learning, keep the next concrete task visible. For other users, show the input, expected output, prerequisites, and evidence behind a claim. Useful contribution requests include the project/version, the small input that reproduces a problem, the command or tool request, and the actual result.
+The [implementation record](IMPLEMENTATION.md) distinguishes GPU measurements, simulated event delivery, model checks and physical estimates. For a reproducible issue, include the project revision, input, command and observed result.
 
 ## A few terms used throughout
 
